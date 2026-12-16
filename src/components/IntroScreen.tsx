@@ -8,6 +8,19 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
   const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setIsExiting(true);
       setTimeout(onComplete, 500); // Wait for fade out
@@ -18,7 +31,7 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
 
   return (
     <main 
-      className={`intro-screen-dark-lock flex flex-col items-center justify-center w-full h-screen fixed inset-0 z-[100] overflow-hidden transition-opacity duration-500 ${isExiting ? 'opacity-0' : 'opacity-100'}`}
+      className={`intro-screen-dark-lock flex flex-col items-center justify-center w-full h-screen fixed inset-0 z-[100] overflow-hidden no-scrollbar overscroll-none transition-opacity duration-500 ${isExiting ? 'opacity-0' : 'opacity-100'}`}
       style={{ backgroundColor: '#17100b', color: '#f7ede2' }}
     >
       <style>{`

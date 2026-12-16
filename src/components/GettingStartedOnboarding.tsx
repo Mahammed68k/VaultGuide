@@ -27,12 +27,16 @@ interface GettingStartedOnboardingProps {
   onNavigate: (tab: ActiveTab) => void;
   onOpenRunbookExport?: () => void;
   initialEngine?: 'sftp' | 'nextcloud';
+  activeStep?: number;
+  onStepChange?: (step: number) => void;
 }
 
 export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> = ({
   onNavigate,
   onOpenRunbookExport,
-  initialEngine = 'sftp'
+  initialEngine = 'sftp',
+  activeStep = 1,
+  onStepChange
 }) => {
   // Engine switcher: 'sftp' or 'nextcloud'
   const [engine, setEngine] = useState<'sftp' | 'nextcloud'>(initialEngine);
@@ -44,9 +48,18 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
   }, [initialEngine]);
 
   // Step tracker (Minute 1 to 5)
-  const [activeMinute, setActiveMinute] = useState<number>(1);
+  const [activeMinute, setActiveMinute] = useState<number>(activeStep);
   const [completedMinutesSftp, setCompletedMinutesSftp] = useState<number[]>([]);
   const [completedMinutesNextcloud, setCompletedMinutesNextcloud] = useState<number[]>([]);
+
+  useEffect(() => {
+    setActiveMinute(activeStep);
+  }, [activeStep]);
+
+  const handleMinuteChange = (minute: number) => {
+    setActiveMinute(minute);
+    onStepChange?.(minute);
+  };
 
   // Configuration fields
   const [tailscaleIp, setTailscaleIp] = useState<string>('100.116.48.9');
@@ -82,7 +95,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
   // Switch engines & reset step index
   const handleEngineSwitch = (newEngine: 'sftp' | 'nextcloud') => {
     setEngine(newEngine);
-    setActiveMinute(1);
+    handleMinuteChange(1);
     setIsPlayingWalkthrough(false);
   };
 
@@ -736,7 +749,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                     return (
                       <li key={s.minute} className={s.minute === 5 ? 'col-span-2 sm:col-span-1' : ''}>
                         <button
-                          onClick={() => setActiveMinute(s.minute)}
+                          onClick={() => handleMinuteChange(s.minute)}
                           className={`w-full px-2.5 py-1.5 rounded-lg text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             isCurrent
                               ? 'bg-slate-900 border border-cyan-500/40 text-white shadow-2xs'
@@ -869,7 +882,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                     return (
                       <li key={s.minute} className={s.minute === 5 ? 'col-span-2 sm:col-span-1' : ''}>
                         <button
-                          onClick={() => setActiveMinute(s.minute)}
+                          onClick={() => handleMinuteChange(s.minute)}
                           className={`w-full px-2.5 py-1.5 rounded-lg text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             isCurrent
                               ? 'bg-slate-900 border border-cyan-500/40 text-white shadow-2xs'
@@ -1631,7 +1644,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
       <div className="flex items-center justify-between pt-5 text-xs">
         {activeMinute > 1 ? (
           <button
-            onClick={() => setActiveMinute(prev => Math.max(1, prev - 1))}
+            onClick={() => handleMinuteChange(Math.max(1, activeMinute - 1))}
             className="flex items-center gap-1.5 px-3 py-1.5 font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -1645,7 +1658,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <button
             onClick={() => {
               markMinuteCompleted(activeMinute);
-              setActiveMinute(prev => Math.min(currentSteps.length, prev + 1));
+              handleMinuteChange(Math.min(currentSteps.length, activeMinute + 1));
             }}
             className="flex items-center gap-2 px-4 py-2 font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-md transition-colors cursor-pointer shadow-xs"
           >

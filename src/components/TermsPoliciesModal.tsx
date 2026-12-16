@@ -5,12 +5,14 @@ interface TermsPoliciesModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: 'terms' | 'privacy' | 'security';
+  onTabChange?: (tab: 'terms' | 'privacy' | 'security') => void;
 }
 
 export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({ 
   isOpen, 
   onClose,
-  initialTab = 'terms'
+  initialTab = 'terms',
+  onTabChange
 }) => {
   const [activeDoc, setActiveDoc] = useState<'terms' | 'privacy' | 'security'>(initialTab);
 
@@ -19,11 +21,33 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
     setActiveDoc(initialTab);
   }, [initialTab, isOpen]);
 
+  // Prevent background page scrolling while modal is open
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyPaddingRight = document.body.style.paddingRight;
+
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.paddingRight = previousBodyPaddingRight;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#fcf8f3]/65 backdrop-blur-[2px] animate-in fade-in duration-200 overscroll-none"
       onClick={onClose}
     >
       <div 
@@ -34,7 +58,7 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950">
+        <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950">
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
             <Scale className="w-5 h-5 text-cyan-400 shrink-0" />
             <div className="min-w-0">
@@ -57,9 +81,12 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 sm:gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-800 bg-slate-900/80 overflow-x-auto text-xs no-scrollbar">
+        <div className="shrink-0 flex items-center gap-1 sm:gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-800 bg-slate-900/80 overflow-x-auto text-xs no-scrollbar">
           <button
-            onClick={() => setActiveDoc('terms')}
+            onClick={() => {
+              setActiveDoc('terms');
+              onTabChange?.('terms');
+            }}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeDoc === 'terms'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
@@ -71,7 +98,10 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
           </button>
 
           <button
-            onClick={() => setActiveDoc('privacy')}
+            onClick={() => {
+              setActiveDoc('privacy');
+              onTabChange?.('privacy');
+            }}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeDoc === 'privacy'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
@@ -83,7 +113,10 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
           </button>
 
           <button
-            onClick={() => setActiveDoc('security')}
+            onClick={() => {
+              setActiveDoc('security');
+              onTabChange?.('security');
+            }}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeDoc === 'security'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
@@ -96,7 +129,7 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
         </div>
 
         {/* Document Content Scroll Area */}
-        <div className="p-6 overflow-y-auto space-y-6 text-xs text-slate-300 leading-relaxed bg-slate-950/40 selection:bg-cyan-500/20 selection:text-cyan-300">
+        <div className="p-6 overflow-y-auto no-scrollbar overscroll-contain space-y-6 text-xs text-slate-300 leading-relaxed bg-slate-950/40 selection:bg-cyan-500/20 selection:text-cyan-300">
           {activeDoc === 'terms' && (
             <div className="space-y-6">
               <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-3">
@@ -261,22 +294,6 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-t border-slate-800 bg-slate-950 text-xs">
-          <div className="flex items-center gap-2 text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Zero-Telemetry · 100% Data Sovereignty Verified</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              className="px-4 py-1.5 font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors cursor-pointer shadow-xs"
-            >
-              Close
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

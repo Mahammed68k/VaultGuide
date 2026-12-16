@@ -115,10 +115,6 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
               Phone (5G) ──► WireGuard Tunnel (100.64.0.0/10) ──► Laptop Host (Port 22/8080 Private) ──► D:\PersonalCloud
             </span>
           </div>
-
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold shrink-0 self-start sm:self-auto bg-emerald-200/80 text-emerald-900 border border-emerald-400/60">
-            Zero Port Forwarding
-          </span>
         </div>
       </section>
     </div>

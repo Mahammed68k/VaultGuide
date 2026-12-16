@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   RefreshCw, 
   Copy, 
@@ -7,51 +7,38 @@ import {
   FileX,
   AlertTriangle,
   ChevronDown,
-  HelpCircle,
-  Play,
-  Pause
+  HelpCircle
 } from 'lucide-react';
 
-const TABS: Array<'troubleshooting' | 'ssdFail' | 'accidental' | 'ransomware'> = [
-  'troubleshooting',
-  'ssdFail',
-  'accidental',
-  'ransomware'
-];
+export type BackupScenarioTab = 'troubleshooting' | 'ssdFail' | 'accidental' | 'ransomware';
 
-export const BackupSimulatorView: React.FC = () => {
-  const [selectedScenario, setSelectedScenario] = useState<'troubleshooting' | 'ssdFail' | 'accidental' | 'ransomware'>('troubleshooting');
-  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(true);
+interface BackupSimulatorViewProps {
+  activeScenario?: BackupScenarioTab;
+  onScenarioChange?: (scenario: BackupScenarioTab) => void;
+}
+
+export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
+  activeScenario = 'troubleshooting',
+  onScenarioChange
+}) => {
+  const [selectedScenario, setSelectedScenario] = useState<BackupScenarioTab>(activeScenario);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedStep, setExpandedStep] = useState<number | null>(null);
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
-  const isHoveredRef = useRef<boolean>(false);
 
-  // 3-second automated loop moving across tabs
   useEffect(() => {
-    if (!isAutoPlaying) return;
-
-    const interval = setInterval(() => {
-      if (isHoveredRef.current) return; // Pause while user is hovering or reading
-
-      setSelectedScenario(prev => {
-        const currentIndex = TABS.indexOf(prev);
-        const nextIndex = (currentIndex + 1) % TABS.length;
-        return TABS[nextIndex];
-      });
-      setExpandedStep(null);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+    setSelectedScenario(activeScenario);
+    setExpandedStep(null);
+  }, [activeScenario]);
 
   const toggleStep = (idx: number) => {
     setExpandedStep(prev => (prev === idx ? null : idx));
   };
 
-  const handleScenarioChange = (scenario: 'troubleshooting' | 'ssdFail' | 'accidental' | 'ransomware') => {
+  const handleScenarioChange = (scenario: BackupScenarioTab) => {
     setSelectedScenario(scenario);
     setExpandedStep(null);
+    onScenarioChange?.(scenario);
   };
 
   const copyToClipboard = (text: string, id: string) => {
@@ -341,11 +328,7 @@ export const BackupSimulatorView: React.FC = () => {
             </p>
           </div>
 
-          <div 
-            className="flex flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#f5ece1]/80 rounded-xl border border-[#dfcebd] text-xs w-full md:w-auto"
-            onMouseEnter={() => { isHoveredRef.current = true; }}
-            onMouseLeave={() => { isHoveredRef.current = false; }}
-          >
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#f5ece1]/80 rounded-xl border border-[#dfcebd] text-xs w-full md:w-auto">
             <button
               onClick={() => handleScenarioChange('troubleshooting')}
               className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs ${

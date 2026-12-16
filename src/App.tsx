@@ -1,19 +1,142 @@
 import React, { useState, useEffect } from 'react';
 import { ActiveTab } from './types';
 import { ArchitectureView } from './components/ArchitectureView';
-import { BackupSimulatorView } from './components/BackupSimulatorView';
+import { BackupSimulatorView, BackupScenarioTab } from './components/BackupSimulatorView';
 import { GettingStartedOnboarding } from './components/GettingStartedOnboarding';
 import { Footer } from './components/Footer';
 import { TermsPoliciesModal } from './components/TermsPoliciesModal';
 import IntroScreen from './components/IntroScreen';
 import { ArrowLeft } from 'lucide-react';
 
+type PolicyTab = 'terms' | 'privacy' | 'security';
+type EngineType = 'sftp' | 'nextcloud';
+
+const SFTP_STEP_SLUGS: Record<number, string> = {
+  1: 'install-software',
+  2: 'user-storage',
+  3: 'firewall-power',
+  4: 'mobile-client-5g',
+  5: 'controls'
+};
+
+const NEXTCLOUD_STEP_SLUGS: Record<number, string> = {
+  1: 'wsl2-tailscale',
+  2: 'deploy-docker-aio',
+  3: 'passphrase-disk',
+  4: 'https-power',
+  5: 'mobile-app-5g'
+};
+
+const BACKUP_SCENARIO_SLUGS: Record<BackupScenarioTab, string> = {
+  troubleshooting: 'troubleshooting-reference',
+  ssdFail: 'laptop-drive-failure',
+  accidental: 'accidental-deletion',
+  ransomware: 'ransomware-attack'
+};
+
+const normalizePath = (pathname: string): string => {
+  const trimmed = pathname.replace(/\/+$/, '');
+  return trimmed === '' ? '/' : trimmed.toLowerCase();
+};
+
+const getPathForView = (
+  tab: ActiveTab,
+  engine: EngineType,
+  step: number = 1,
+  backupScenario: BackupScenarioTab = 'troubleshooting'
+): string => {
+  if (tab === 'onboarding') {
+    if (engine === 'nextcloud') {
+      const slug = NEXTCLOUD_STEP_SLUGS[step] || NEXTCLOUD_STEP_SLUGS[1];
+      return `/nextcloud-aio/${slug}`;
+    }
+    const slug = SFTP_STEP_SLUGS[step] || SFTP_STEP_SLUGS[1];
+    return `/direct-sftp/${slug}`;
+  }
+  if (tab === 'backup') {
+    const slug = BACKUP_SCENARIO_SLUGS[backupScenario] || BACKUP_SCENARIO_SLUGS.troubleshooting;
+    return `/resilience-recovery/${slug}`;
+  }
+  return '/';
+};
+
+const getPathForPolicy = (tab: PolicyTab): string => {
+  if (tab === 'privacy') return '/privacy-policy';
+  if (tab === 'security') return '/security';
+  return '/terms';
+};
+
+const parseRouteState = (pathname: string): {
+  tab: ActiveTab;
+  engine: EngineType;
+  step: number;
+  backupScenario: BackupScenarioTab;
+  isTermsOpen: boolean;
+  policyTab: PolicyTab;
+} => {
+  const path = normalizePath(pathname);
+
+  if (path === '/terms') {
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'terms' };
+  }
+  if (path === '/privacy-policy') {
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'privacy' };
+  }
+  if (path === '/security') {
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'security' };
+  }
+
+  if (path === '/direct-sftp' || path.startsWith('/direct-sftp/')) {
+    const sub = path.slice('/direct-sftp/'.length);
+    const matchedStep = Object.entries(SFTP_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
+    return {
+      tab: 'onboarding',
+      engine: 'sftp',
+      step: matchedStep ? Number(matchedStep) : 1,
+      backupScenario: 'troubleshooting',
+      isTermsOpen: false,
+      policyTab: 'terms'
+    };
+  }
+
+  if (path === '/nextcloud-aio' || path.startsWith('/nextcloud-aio/')) {
+    const sub = path.slice('/nextcloud-aio/'.length);
+    const matchedStep = Object.entries(NEXTCLOUD_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
+    return {
+      tab: 'onboarding',
+      engine: 'nextcloud',
+      step: matchedStep ? Number(matchedStep) : 1,
+      backupScenario: 'troubleshooting',
+      isTermsOpen: false,
+      policyTab: 'terms'
+    };
+  }
+
+  if (path === '/resilience-recovery' || path.startsWith('/resilience-recovery/')) {
+    const sub = path.slice('/resilience-recovery/'.length);
+    const matchedScenario = (Object.entries(BACKUP_SCENARIO_SLUGS).find(([, slug]) => slug === sub)?.[0] as BackupScenarioTab | undefined);
+    return {
+      tab: 'backup',
+      engine: 'sftp',
+      step: 1,
+      backupScenario: matchedScenario || 'troubleshooting',
+      isTermsOpen: false,
+      policyTab: 'terms'
+    };
+  }
+
+  return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+};
+
 export default function App() {
+  const [initialRoute] = useState(() => parseRouteState(window.location.pathname));
   const [showIntro, setShowIntro] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
-  const [onboardingEngine, setOnboardingEngine] = useState<'sftp' | 'nextcloud'>('sftp');
-  const [isTermsOpen, setIsTermsOpen] = useState<boolean>(false);
-  const [termsInitialTab, setTermsInitialTab] = useState<'terms' | 'privacy' | 'security'>('terms');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
+  const [onboardingEngine, setOnboardingEngine] = useState<EngineType>(initialRoute.engine);
+  const [onboardingStep, setOnboardingStep] = useState<number>(initialRoute.step);
+  const [backupScenario, setBackupScenario] = useState<BackupScenarioTab>(initialRoute.backupScenario);
+  const [isTermsOpen, setIsTermsOpen] = useState<boolean>(initialRoute.isTermsOpen);
+  const [termsInitialTab, setTermsInitialTab] = useState<PolicyTab>(initialRoute.policyTab);
 
   useEffect(() => {
     document.documentElement.classList.add('theme-light');
@@ -25,14 +148,80 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [activeTab]);
 
-  const handleSelectOnboarding = (engine: 'sftp' | 'nextcloud') => {
-    setOnboardingEngine(engine);
-    setActiveTab('onboarding');
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = normalizePath(window.location.pathname);
+      if (path === '/terms' || path === '/privacy-policy' || path === '/security') {
+        const parsed = parseRouteState(path);
+        setTermsInitialTab(parsed.policyTab);
+        setIsTermsOpen(true);
+        return;
+      }
+
+      const parsed = parseRouteState(path);
+      setActiveTab(parsed.tab);
+      setOnboardingEngine(parsed.engine);
+      setOnboardingStep(parsed.step);
+      setBackupScenario(parsed.backupScenario);
+      setIsTermsOpen(false);
+      setTermsInitialTab(parsed.policyTab);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const pushUrl = (targetPath: string) => {
+    if (normalizePath(window.location.pathname) !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
   };
 
-  const handleOpenTerms = (tab: 'terms' | 'privacy' | 'security' = 'terms') => {
+  const handleSelectTab = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    setIsTermsOpen(false);
+    if (tab === 'backup') {
+      setBackupScenario('troubleshooting');
+      pushUrl(getPathForView('backup', onboardingEngine, onboardingStep, 'troubleshooting'));
+    } else if (tab === 'onboarding') {
+      pushUrl(getPathForView('onboarding', onboardingEngine, onboardingStep, backupScenario));
+    } else {
+      pushUrl('/');
+    }
+  };
+
+  const handleSelectOnboarding = (engine: EngineType) => {
+    setOnboardingEngine(engine);
+    setOnboardingStep(1);
+    setActiveTab('onboarding');
+    setIsTermsOpen(false);
+    pushUrl(getPathForView('onboarding', engine, 1, backupScenario));
+  };
+
+  const handleOnboardingStepChange = (step: number) => {
+    setOnboardingStep(step);
+    pushUrl(getPathForView('onboarding', onboardingEngine, step, backupScenario));
+  };
+
+  const handleBackupScenarioChange = (scenario: BackupScenarioTab) => {
+    setBackupScenario(scenario);
+    pushUrl(getPathForView('backup', onboardingEngine, onboardingStep, scenario));
+  };
+
+  const handleOpenTerms = (tab: PolicyTab = 'terms') => {
     setTermsInitialTab(tab);
     setIsTermsOpen(true);
+    pushUrl(getPathForPolicy(tab));
+  };
+
+  const handleTermsTabChange = (tab: PolicyTab) => {
+    setTermsInitialTab(tab);
+    pushUrl(getPathForPolicy(tab));
+  };
+
+  const handleCloseTerms = () => {
+    setIsTermsOpen(false);
+    pushUrl(getPathForView(activeTab, onboardingEngine, onboardingStep, backupScenario));
   };
 
   return (
@@ -46,7 +235,7 @@ export default function App() {
       <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 bg-[#fcf8f3]/95 backdrop-blur-md border-b border-[#dfcebd] shadow-xs transition-colors">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setActiveTab('overview')}
+            onClick={() => handleSelectTab('overview')}
             className="flex items-center gap-3 text-left group cursor-pointer focus:outline-none"
           >
             <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 flex items-center justify-center bg-amber-100/60 shadow-sm group-hover:border-amber-600/70 transition-all duration-300">
@@ -68,7 +257,7 @@ export default function App() {
 
           {activeTab !== 'overview' && (
             <button
-              onClick={() => setActiveTab('overview')}
+              onClick={() => handleSelectTab('overview')}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-900 bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300/80 rounded-md transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3 h-3" />
@@ -82,20 +271,25 @@ export default function App() {
       <main className="flex-1 w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-4 pb-8 sm:pb-10">
         {activeTab === 'overview' && (
           <ArchitectureView 
-            onSelectTab={setActiveTab} 
+            onSelectTab={handleSelectTab} 
             onSelectOnboarding={handleSelectOnboarding}
           />
         )}
 
         {activeTab === 'onboarding' && (
           <GettingStartedOnboarding 
-            onNavigate={setActiveTab} 
+            onNavigate={handleSelectTab} 
             initialEngine={onboardingEngine}
+            activeStep={onboardingStep}
+            onStepChange={handleOnboardingStepChange}
           />
         )}
 
         {activeTab === 'backup' && (
-          <BackupSimulatorView />
+          <BackupSimulatorView 
+            activeScenario={backupScenario}
+            onScenarioChange={handleBackupScenarioChange}
+          />
         )}
       </main>
 
@@ -107,8 +301,9 @@ export default function App() {
       {/* Modals & Overlays */}
       <TermsPoliciesModal
         isOpen={isTermsOpen}
-        onClose={() => setIsTermsOpen(false)}
+        onClose={handleCloseTerms}
         initialTab={termsInitialTab}
+        onTabChange={handleTermsTabChange}
       />
     </div>
   );

@@ -39,6 +39,14 @@
   background: rgba(217, 119, 6, 0.55);
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Selection highlight in warm caramel */
 ::selection {
   background-color: rgba(217, 119, 6, 0.35);
