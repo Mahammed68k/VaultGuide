@@ -6,7 +6,7 @@ import { GettingStartedOnboarding } from './components/GettingStartedOnboarding'
 import { Footer } from './components/Footer';
 import { TermsPoliciesModal } from './components/TermsPoliciesModal';
 import IntroScreen from './components/IntroScreen';
-import { ArrowLeft } from 'lucide-react';
+import { MobileBottomNav } from './components/MobileBottomNav';
 
 type PolicyTab = 'terms' | 'privacy' | 'security';
 type EngineType = 'sftp' | 'nextcloud';
@@ -232,13 +232,10 @@ export default function App() {
       )}
 
       {/* Sleek Minimal Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 bg-[#fcf8f3]/95 backdrop-blur-md border-b border-[#dfcebd] shadow-xs transition-colors">
+      <header className="relative z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 bg-[#fcf8f3] border-b border-[#dfcebd] transition-colors">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => handleSelectTab('overview')}
-            className="flex items-center gap-3 text-left group cursor-pointer focus:outline-none"
-          >
-            <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 flex items-center justify-center bg-amber-100/60 shadow-sm group-hover:border-amber-600/70 transition-all duration-300">
+          <div className="flex items-center gap-3 text-left">
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 flex items-center justify-center bg-amber-100/60 shadow-sm">
               <img 
                 src="/logo.svg" 
                 alt="VaultGuide Logo" 
@@ -246,29 +243,19 @@ export default function App() {
               />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-[#2d1c10] group-hover:text-amber-700 transition-colors block leading-tight">
+              <span className="text-base font-bold tracking-tight text-[#2d1c10] block leading-tight">
                 VaultGuide
               </span>
               <span className="text-[10px] font-mono text-amber-800/80 block leading-none mt-0.5">
                 Private Cloud & SFTP
               </span>
             </div>
-          </button>
-
-          {activeTab !== 'overview' && (
-            <button
-              onClick={() => handleSelectTab('overview')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-900 bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300/80 rounded-md transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3 h-3" />
-              <span>Back to Overview</span>
-            </button>
-          )}
+          </div>
         </div>
       </header>
 
       {/* Main Viewport Content Container */}
-      <main className="flex-1 w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-4 pb-8 sm:pb-10">
+      <main className="flex-1 w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-4 pb-10 max-lg:pb-24">
         {activeTab === 'overview' && (
           <ArchitectureView 
             onSelectTab={handleSelectTab} 
@@ -296,6 +283,20 @@ export default function App() {
       {/* Global Application Footer */}
       <Footer 
         onOpenTerms={handleOpenTerms}
+      />
+
+      {/* Mobile & Tablet Sticky Bottom Navigation */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        onboardingEngine={onboardingEngine}
+        isTermsOpen={isTermsOpen}
+        onSelectTab={handleSelectTab}
+        onSelectOnboarding={handleSelectOnboarding}
+        onOpenTerms={() => {
+          if (!isTermsOpen) {
+            handleOpenTerms('terms');
+          }
+        }}
       />
 
       {/* Modals & Overlays */}

@@ -108,7 +108,7 @@ export const TopologyInspector: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Sleek Connected Pipeline Bar (No Black Shades) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 p-1.5 bg-[#f5ece1]/90 rounded-xl border border-[#dfcebd] shadow-2xs">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 max-lg:gap-2.5 p-1.5 max-lg:p-2 bg-[#f5ece1]/90 rounded-xl max-lg:rounded-2xl border border-[#dfcebd] shadow-2xs">
         {nodes.map((node) => {
           const isSelected = selectedNode === node.id;
           const NodeIcon = node.icon;
@@ -116,13 +116,13 @@ export const TopologyInspector: React.FC = () => {
             <button
               key={node.id}
               onClick={() => setSelectedNode(node.id)}
-              className={`relative overflow-hidden flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
+              className={`relative overflow-hidden flex items-center gap-2.5 px-3 py-2.5 max-lg:py-3 rounded-lg max-lg:rounded-xl text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
                 isSelected
                   ? 'bg-white text-amber-950 font-bold border border-amber-400 shadow-xs ring-1 ring-amber-400/30'
                   : 'bg-transparent text-[#6b4c35] hover:text-[#2d1c10] hover:bg-amber-100/70 active:bg-amber-200/50 border border-transparent'
               }`}
             >
-              <div className={`p-2 rounded-lg shrink-0 transition-colors ${
+              <div className={`p-2 rounded-lg max-lg:rounded-xl shrink-0 transition-colors ${
                 isSelected 
                   ? 'bg-amber-600 text-white shadow-xs' 
                   : 'bg-amber-100/90 text-amber-800'
@@ -146,11 +146,11 @@ export const TopologyInspector: React.FC = () => {
       <div 
         key={activeNode.id}
         style={{ animation: 'fade-node-in 0.25s ease-out' }}
-        className="p-6 bg-white/95 rounded-2xl shadow-sm space-y-5 transition-all"
+        className="p-4 sm:p-5 lg:p-6 bg-white/95 rounded-2xl shadow-sm space-y-5 transition-all"
       >
-        <div className="flex items-start justify-between gap-4 pb-1">
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4 pb-1">
           <div className="flex items-center gap-3.5">
-            <div className="p-2.5 bg-amber-100/90 rounded-xl text-amber-800 shadow-2xs">
+            <div className="p-2.5 bg-amber-100/90 rounded-xl text-amber-800 shadow-2xs shrink-0">
               <ActiveIcon className="w-5 h-5" />
             </div>
             <div>
@@ -159,7 +159,7 @@ export const TopologyInspector: React.FC = () => {
             </div>
           </div>
 
-          <div className="px-3 py-1 bg-amber-100/90 rounded-full text-[11px] font-mono text-amber-900 font-bold shrink-0">
+          <div className="px-3 py-1 bg-amber-100/90 rounded-full text-[11px] font-mono text-amber-900 font-bold shrink-0 self-start">
             {activeNode.id}
           </div>
         </div>
@@ -169,7 +169,7 @@ export const TopologyInspector: React.FC = () => {
           {Object.entries(activeNode.details)
             .filter(([k]) => k !== 'title' && k !== 'description')
             .map(([key, val], idx) => (
-              <div key={idx} className="p-3.5 bg-[#f5ece1]/70 hover:bg-[#f5ece1] rounded-xl space-y-1.5 transition-colors">
+              <div key={idx} className="p-3.5 max-lg:p-4 bg-[#f5ece1]/70 hover:bg-[#f5ece1] rounded-xl max-lg:rounded-2xl space-y-1.5 transition-colors">
                 <span className="text-[10px] uppercase font-mono tracking-wider text-[#8c6b51] font-semibold block">
                   {key.replace(/([A-Z])/g, ' $1')}
                 </span>

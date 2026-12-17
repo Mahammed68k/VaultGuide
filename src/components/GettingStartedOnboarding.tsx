@@ -711,16 +711,16 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-6">
             {/* Left Column: Title, Description, Pills, and Step Navigation Bar */}
             <div className="flex-1 min-w-0 flex flex-col justify-between">
-              <div>
+              <div className="text-left max-lg:text-center">
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
                   <span>Direct SFTP Getting Started Guide</span>
                 </h1>
-                <p className="text-xs text-[#6b4c35] mt-2.5 sm:mt-3 max-w-none leading-relaxed">
+                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-3 max-sm:mt-2.5 max-lg:max-w-2xl max-lg:mx-auto leading-relaxed">
                   Fastest, lightest private cloud setup: Direct <strong>FileZilla Server</strong> + <strong>Tailscale WireGuard</strong>. Delivers maximum disk throughput, 4K streaming with ~15 MB RAM overhead, zero database indexing lag, and complete isolation on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports.
                 </p>
 
                 {/* Best Points Feature Highlights (Vertical List) */}
-                <div className="flex flex-col gap-1.5 pt-3 sm:pt-3.5">
+                <div className="flex flex-col items-start max-lg:items-center gap-1.5 pt-3.5 max-sm:pt-3">
                   <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                     <span>~15 MB RAM Footprint</span>
@@ -741,8 +741,8 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
               </div>
 
               {/* 5-Step Navigation Bar - Integrated Directly in Left Column */}
-              <nav aria-label="Step Tracker" className="mt-5 sm:mt-6 lg:mt-auto p-1.5 bg-slate-950/90 backdrop-blur-md rounded-xl border border-slate-800/90 shadow-sm">
-                <ol className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-1.5">
+              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-6 max-sm:mt-5 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
+                <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                   {currentSteps.map((s) => {
                     const isDone = completedMinutes.includes(s.minute);
                     const isCurrent = activeMinute === s.minute;
@@ -750,7 +750,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                       <li key={s.minute} className={s.minute === 5 ? 'col-span-2 sm:col-span-1' : ''}>
                         <button
                           onClick={() => handleMinuteChange(s.minute)}
-                          className={`w-full px-2.5 py-1.5 rounded-lg text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                          className={`w-full px-2.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             isCurrent
                               ? 'bg-slate-900 border border-cyan-500/40 text-white shadow-2xs'
                               : 'bg-transparent border border-transparent hover:bg-slate-900/50 hover:border-slate-800/80 text-slate-400 hover:text-slate-200'
@@ -840,16 +840,16 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-6">
             {/* Left Column: Title, Description, Pills, and Step Navigation Bar */}
             <div className="flex-1 min-w-0 flex flex-col justify-between">
-              <div>
+              <div className="text-left max-lg:text-center">
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
                   <span>Nextcloud AIO Getting Started Guide</span>
                 </h1>
-                <p className="text-xs text-[#6b4c35] mt-1.5 sm:mt-2 max-w-none leading-relaxed">
+                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-2 max-sm:mt-1.5 max-lg:max-w-2xl max-lg:mx-auto leading-relaxed">
                   Enterprise personal cloud setup: Full <strong>Google Photos & Drive replacement</strong> via <strong>Docker AIO</strong> + <strong>Tailscale Serve HTTPS</strong>. Delivers native automatic background camera backup, web file portal, AI photo album indexing (Memories), automated 3-2-1 BorgBackup snapshots, and local drive storage on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports and zero domain subscription costs.
                 </p>
 
                 {/* Best Points Feature Highlights (Vertical List) */}
-                <div className="flex flex-col gap-1.5 pt-1.5 sm:pt-2">
+                <div className="flex flex-col items-start max-lg:items-center gap-1.5 pt-2 max-lg:pt-3 max-sm:pt-2.5">
                   <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     <span>Google Photos & Drive Clone</span>
@@ -874,8 +874,8 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
               </div>
 
               {/* Step Navigation Bar for Nextcloud */}
-              <nav aria-label="Step Tracker" className="mt-3 lg:mt-auto p-1.5 bg-slate-950/90 backdrop-blur-md rounded-xl border border-slate-800/90 shadow-sm">
-                <ol className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-1.5">
+              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-4 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
+                <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                   {currentSteps.map((s) => {
                     const isDone = completedMinutes.includes(s.minute);
                     const isCurrent = activeMinute === s.minute;
@@ -883,7 +883,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                       <li key={s.minute} className={s.minute === 5 ? 'col-span-2 sm:col-span-1' : ''}>
                         <button
                           onClick={() => handleMinuteChange(s.minute)}
-                          className={`w-full px-2.5 py-1.5 rounded-lg text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                          className={`w-full px-2.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             isCurrent
                               ? 'bg-slate-900 border border-cyan-500/40 text-white shadow-2xs'
                               : 'bg-transparent border border-transparent hover:bg-slate-900/50 hover:border-slate-800/80 text-slate-400 hover:text-slate-200'
@@ -976,7 +976,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
       {/* SFTP PROCEDURE (5 MIN) */}
       {/* ========================================================================= */}
       {engine === 'sftp' && (
-        <div className="p-6 sm:p-8 bg-slate-900/70 rounded-2xl border border-slate-800 space-y-6">
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-900/70 rounded-2xl border border-slate-800 space-y-6">
           {/* STEP 1: Tailscale & FileZilla Server (Merged) */}
           {activeMinute === 1 && (
             <div className="space-y-6">
@@ -1369,7 +1369,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
       {/* NEXTCLOUD AIO PROCEDURE (5 MIN) */}
       {/* ========================================================================= */}
       {engine === 'nextcloud' && (
-        <div className="p-6 sm:p-8 bg-slate-900/70 rounded-2xl border border-slate-800 space-y-6">
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-900/70 rounded-2xl border border-slate-800 space-y-6">
           {/* MINUTE 1 */}
           {activeMinute === 1 && (
             <div className="space-y-6">

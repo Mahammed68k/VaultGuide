@@ -157,7 +157,7 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
   return (
     <div className="space-y-10 text-[#2d1c10]">
       {/* Header */}
-      <section className="w-full space-y-2 border-b border-[#dfcebd] pb-4">
+      <section className="w-full space-y-2 border-b border-[#dfcebd] pb-4 text-center lg:text-left">
         <div className="text-xs font-mono text-amber-900 uppercase tracking-wider font-semibold">
           Resilience &amp; Recovery
         </div>
@@ -166,7 +166,7 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
           3-2-1 Automated Backup Strategy &amp; Recovery Playbook
         </h1>
 
-        <p className="text-sm text-[#6b4c35] w-full leading-relaxed">
+        <p className="text-sm text-[#6b4c35] w-full max-w-2xl mx-auto lg:mx-0 lg:max-w-none leading-relaxed">
           Hosting on local hardware carries physical risks (drive wear, hardware failure). By combining Nextcloud AIO&apos;s transactional BorgBackup engine with automated Rclone cloud object sync, you ensure complete resilience against data loss.
         </p>
       </section>
@@ -328,10 +328,10 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#f5ece1]/80 rounded-xl border border-[#dfcebd] text-xs w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 max-lg:p-1.5 bg-[#f5ece1]/80 rounded-xl max-lg:rounded-2xl border border-[#dfcebd] text-xs w-full md:w-auto">
             <button
               onClick={() => handleScenarioChange('troubleshooting')}
-              className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs ${
+              className={`flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl font-semibold transition-all cursor-pointer text-xs ${
                 selectedScenario === 'troubleshooting'
                   ? 'bg-white text-[#2d1c10] border border-amber-400 shadow-xs'
                   : 'text-[#6b4c35] hover:text-[#2d1c10]'
@@ -341,7 +341,7 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
             </button>
             <button
               onClick={() => handleScenarioChange('ssdFail')}
-              className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs ${
+              className={`flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl font-semibold transition-all cursor-pointer text-xs ${
                 selectedScenario === 'ssdFail'
                   ? 'bg-white text-[#2d1c10] border border-amber-400 shadow-xs'
                   : 'text-[#6b4c35] hover:text-[#2d1c10]'
@@ -351,7 +351,7 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
             </button>
             <button
               onClick={() => handleScenarioChange('accidental')}
-              className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs ${
+              className={`flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl font-semibold transition-all cursor-pointer text-xs ${
                 selectedScenario === 'accidental'
                   ? 'bg-white text-[#2d1c10] border border-amber-400 shadow-xs'
                   : 'text-[#6b4c35] hover:text-[#2d1c10]'
@@ -361,7 +361,7 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
             </button>
             <button
               onClick={() => handleScenarioChange('ransomware')}
-              className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs ${
+              className={`flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl font-semibold transition-all cursor-pointer text-xs ${
                 selectedScenario === 'ransomware'
                   ? 'bg-white text-[#2d1c10] border border-amber-400 shadow-xs'
                   : 'text-[#6b4c35] hover:text-[#2d1c10]'

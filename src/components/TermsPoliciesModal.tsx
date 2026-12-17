@@ -15,6 +15,13 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
   onTabChange
 }) => {
   const [activeDoc, setActiveDoc] = useState<'terms' | 'privacy' | 'security'>(initialTab);
+  const contentScrollRef = React.useRef<HTMLDivElement>(null);
+
+  const handleSelectDoc = (doc: 'terms' | 'privacy' | 'security') => {
+    setActiveDoc(doc);
+    onTabChange?.(doc);
+    contentScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Sync initialTab when opened
   React.useEffect(() => {
@@ -47,11 +54,11 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#fcf8f3]/65 backdrop-blur-[2px] animate-in fade-in duration-200 overscroll-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 lg:p-4 bg-[#fcf8f3] lg:bg-[#fcf8f3]/65 lg:backdrop-blur-[2px] animate-in fade-in duration-200 overscroll-none"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+        className="w-full h-full lg:h-auto max-w-full lg:max-w-4xl bg-slate-900 border-0 lg:border lg:border-slate-800 rounded-none lg:rounded-2xl shadow-none lg:shadow-2xl flex flex-col max-h-full lg:max-h-[90vh] overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="terms-modal-title"
@@ -81,20 +88,21 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="shrink-0 flex items-center gap-1 sm:gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-800 bg-slate-900/80 overflow-x-auto text-xs no-scrollbar">
+        <div className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-6 py-2.5 sm:py-3 border-b border-slate-800 bg-slate-900/80 text-[11px] sm:text-xs">
           <button
             onClick={() => {
               setActiveDoc('terms');
               onTabChange?.('terms');
             }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeDoc === 'terms'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
             }`}
           >
-            <Scale className="w-3.5 h-3.5" />
-            <span>Terms of Service</span>
+            <Scale className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Terms</span>
+            <span className="hidden sm:inline">Terms of Service</span>
           </button>
 
           <button
@@ -102,14 +110,15 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
               setActiveDoc('privacy');
               onTabChange?.('privacy');
             }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeDoc === 'privacy'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
             }`}
           >
-            <EyeOff className="w-3.5 h-3.5" />
-            <span>Privacy & Telemetry Policy</span>
+            <EyeOff className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Privacy Policy</span>
+            <span className="hidden sm:inline">Privacy & Telemetry Policy</span>
           </button>
 
           <button
@@ -117,19 +126,20 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
               setActiveDoc('security');
               onTabChange?.('security');
             }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeDoc === 'security'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Security & Data Sovereignty</span>
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Security</span>
+            <span className="hidden sm:inline">Security & Data Sovereignty</span>
           </button>
         </div>
 
         {/* Document Content Scroll Area */}
-        <div className="p-6 overflow-y-auto no-scrollbar overscroll-contain space-y-6 text-xs text-slate-300 leading-relaxed bg-slate-950/40 selection:bg-cyan-500/20 selection:text-cyan-300">
+        <div ref={contentScrollRef} className="flex-1 p-4 sm:p-6 max-lg:pb-24 overflow-y-auto no-scrollbar overscroll-contain space-y-6 text-xs text-slate-300 leading-relaxed bg-slate-950/40 selection:bg-cyan-500/20 selection:text-cyan-300">
           {activeDoc === 'terms' && (
             <div className="space-y-6">
               <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-3">
@@ -292,6 +302,50 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
               </section>
             </div>
           )}
+          {/* Mobile & Tablet Card Footer shown only inside Policies */}
+          <div className="lg:hidden pt-2 pb-2">
+            <div className="max-w-2xl mx-auto p-5 sm:p-6 bg-[#f5ece1]/85 rounded-2xl border border-[#dfcebd] text-center space-y-4 shadow-xs">
+              <div className="inline-flex items-center justify-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg overflow-hidden border border-amber-500/40 bg-amber-100/70 flex items-center justify-center p-0.5">
+                  <img src="/logo.svg" alt="VaultGuide Logo" className="w-full h-full object-contain" />
+                </div>
+                <span className="text-base font-bold tracking-tight text-[#2d1c10]">
+                  VaultGuide
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs font-medium text-[#6b4c35]">
+                <button
+                  type="button"
+                  onClick={() => handleSelectDoc('terms')}
+                  className="inline-flex items-center gap-1.5 hover:text-[#2d1c10] transition-colors cursor-pointer"
+                >
+                  <Scale className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Terms</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectDoc('privacy')}
+                  className="inline-flex items-center gap-1.5 hover:text-[#2d1c10] transition-colors cursor-pointer"
+                >
+                  <EyeOff className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Privacy Policy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectDoc('security')}
+                  className="inline-flex items-center gap-1.5 hover:text-[#2d1c10] transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Security</span>
+                </button>
+              </div>
+
+              <p className="text-[11px] text-[#7d5b3f] leading-relaxed">
+                © 2026 VaultGuide Project · All Rights Reserved
+              </p>
+            </div>
+          </div>
         </div>
 
       </div>
