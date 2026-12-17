@@ -1,11 +1,14 @@
 import React from 'react';
+import { Star } from 'lucide-react';
 
 interface FooterProps {
   onOpenTerms: (tab?: 'terms' | 'privacy' | 'security') => void;
+  onOpenAbout?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ 
-  onOpenTerms 
+  onOpenTerms,
+  onOpenAbout
 }) => {
   return (
     <footer className="hidden lg:block w-full border-t border-slate-800/80 bg-slate-950/70 backdrop-blur-md transition-colors">
@@ -16,6 +19,27 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
+            {onOpenAbout && (
+              <>
+                <button
+                  onClick={onOpenAbout}
+                  className="hover:text-slate-300 transition-colors cursor-pointer"
+                >
+                  About
+                </button>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            <a
+              href="https://github.com/Mahammed68k/VaultGuide"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-slate-300 transition-colors cursor-pointer"
+            >
+              <Star className="w-3.5 h-3.5 text-amber-600" />
+              <span>Star on GitHub</span>
+            </a>
+            <span aria-hidden="true">·</span>
             <button
               onClick={() => onOpenTerms('terms')}
               className="hover:text-slate-300 transition-colors cursor-pointer"

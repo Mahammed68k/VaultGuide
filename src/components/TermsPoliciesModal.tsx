@@ -11,17 +11,29 @@ interface TermsPoliciesModalProps {
 export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({ 
   isOpen, 
   onClose,
-  initialTab = 'terms',
-  onTabChange
+  initialTab = 'terms'
 }) => {
   const [activeDoc, setActiveDoc] = useState<'terms' | 'privacy' | 'security'>(initialTab);
   const contentScrollRef = React.useRef<HTMLDivElement>(null);
 
-  const handleSelectDoc = (doc: 'terms' | 'privacy' | 'security') => {
-    setActiveDoc(doc);
-    onTabChange?.(doc);
-    contentScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const docMeta = {
+    terms: {
+      title: 'Terms of Service',
+      subtitle: 'Self-hosted architecture agreement, host hardware responsibilities, and open-source licenses.',
+      icon: Scale
+    },
+    privacy: {
+      title: 'Privacy & Telemetry Policy',
+      subtitle: 'Strict zero-telemetry commitment, WireGuard encryption, and local credential sovereignty.',
+      icon: EyeOff
+    },
+    security: {
+      title: 'Security & Data Sovereignty',
+      subtitle: 'Zero port forwarding model, firewall isolation, and runtime hardening.',
+      icon: ShieldCheck
+    }
+  }[activeDoc];
+  const HeaderIcon = docMeta.icon;
 
   // Sync initialTab when opened
   React.useEffect(() => {
@@ -67,13 +79,13 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950">
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <Scale className="w-5 h-5 text-cyan-400 shrink-0" />
+            <HeaderIcon className="w-5 h-5 text-cyan-400 shrink-0" />
             <div className="min-w-0">
               <h2 id="terms-modal-title" className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
-                VaultGuide Compliance &amp; Policies
+                {docMeta.title}
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
-                Self-hosted infrastructure guidelines, zero-telemetry commitment, and privacy rights.
+                {docMeta.subtitle}
               </p>
             </div>
           </div>
@@ -84,57 +96,6 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-6 py-2.5 sm:py-3 border-b border-slate-800 bg-slate-900/80 text-[11px] sm:text-xs">
-          <button
-            onClick={() => {
-              setActiveDoc('terms');
-              onTabChange?.('terms');
-            }}
-            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeDoc === 'terms'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
-            }`}
-          >
-            <Scale className="w-3.5 h-3.5 shrink-0" />
-            <span className="sm:hidden">Terms</span>
-            <span className="hidden sm:inline">Terms of Service</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveDoc('privacy');
-              onTabChange?.('privacy');
-            }}
-            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeDoc === 'privacy'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
-            }`}
-          >
-            <EyeOff className="w-3.5 h-3.5 shrink-0" />
-            <span className="sm:hidden">Privacy Policy</span>
-            <span className="hidden sm:inline">Privacy & Telemetry Policy</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveDoc('security');
-              onTabChange?.('security');
-            }}
-            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeDoc === 'security'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span className="sm:hidden">Security</span>
-            <span className="hidden sm:inline">Security & Data Sovereignty</span>
           </button>
         </div>
 
@@ -302,50 +263,8 @@ export const TermsPoliciesModal: React.FC<TermsPoliciesModalProps> = ({
               </section>
             </div>
           )}
-          {/* Mobile & Tablet Card Footer shown only inside Policies */}
-          <div className="lg:hidden pt-2 pb-2">
-            <div className="max-w-2xl mx-auto p-5 sm:p-6 bg-[#f5ece1]/85 rounded-2xl border border-[#dfcebd] text-center space-y-4 shadow-xs">
-              <div className="inline-flex items-center justify-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg overflow-hidden border border-amber-500/40 bg-amber-100/70 flex items-center justify-center p-0.5">
-                  <img src="/logo.svg" alt="VaultGuide Logo" className="w-full h-full object-contain" />
-                </div>
-                <span className="text-base font-bold tracking-tight text-[#2d1c10]">
-                  VaultGuide
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs font-medium text-[#6b4c35]">
-                <button
-                  type="button"
-                  onClick={() => handleSelectDoc('terms')}
-                  className="inline-flex items-center gap-1.5 hover:text-[#2d1c10] transition-colors cursor-pointer"
-                >
-                  <Scale className="w-3.5 h-3.5 text-amber-800" />
-                  <span>Terms</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectDoc('privacy')}
-                  className="inline-flex items-center gap-1.5 hover:text-[#2d1c10] transition-colors cursor-pointer"
-                >
-                  <EyeOff className="w-3.5 h-3.5 text-amber-800" />
-                  <span>Privacy Policy</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectDoc('security')}
-                  className="inline-flex items-center gap-1.5 hover:text-[#2d1c10] transition-colors cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-800" />
-                  <span>Security</span>
-                </button>
-              </div>
-
-              <p className="text-[11px] text-[#7d5b3f] leading-relaxed">
-                © 2026 VaultGuide Project · All Rights Reserved
-              </p>
-            </div>
-          </div>
+          {/* Extra spacing at bottom on mobile/tablet so scroll clears MobileBottomNav */}
+          <div className="lg:hidden h-2" />
         </div>
 
       </div>

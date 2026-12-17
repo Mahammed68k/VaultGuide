@@ -49,11 +49,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       onClick: () => onSelectTab('backup')
     },
     {
-      id: 'policies',
-      label: 'Policies',
+      id: 'about',
+      label: 'About',
       icon: Info,
-      isActive: isTermsOpen,
-      onClick: onOpenTerms
+      isActive: activeTab === 'about' || isTermsOpen,
+      onClick: () => onSelectTab('about')
     }
   ];
 

@@ -7,6 +7,8 @@ import { Footer } from './components/Footer';
 import { TermsPoliciesModal } from './components/TermsPoliciesModal';
 import IntroScreen from './components/IntroScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { AboutView } from './components/AboutView';
+import { Star } from 'lucide-react';
 
 type PolicyTab = 'terms' | 'privacy' | 'security';
 type EngineType = 'sftp' | 'nextcloud';
@@ -56,6 +58,9 @@ const getPathForView = (
   if (tab === 'backup') {
     const slug = BACKUP_SCENARIO_SLUGS[backupScenario] || BACKUP_SCENARIO_SLUGS.troubleshooting;
     return `/resilience-recovery/${slug}`;
+  }
+  if (tab === 'about') {
+    return '/about.html';
   }
   return '/';
 };
@@ -125,6 +130,10 @@ const parseRouteState = (pathname: string): {
     };
   }
 
+  if (path === '/about' || path === '/about.html') {
+    return { tab: 'about', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+  }
+
   return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
 };
 
@@ -185,6 +194,8 @@ export default function App() {
       pushUrl(getPathForView('backup', onboardingEngine, onboardingStep, 'troubleshooting'));
     } else if (tab === 'onboarding') {
       pushUrl(getPathForView('onboarding', onboardingEngine, onboardingStep, backupScenario));
+    } else if (tab === 'about') {
+      pushUrl('/about.html');
     } else {
       pushUrl('/');
     }
@@ -252,6 +263,17 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        <a
+          href="https://github.com/Mahammed68k/VaultGuide"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#f5ece1] hover:bg-amber-100/90 border border-[#dfcebd] hover:border-amber-400/70 text-xs font-semibold text-[#2d1c10] shadow-2xs transition-all group whitespace-nowrap shrink-0"
+          aria-label="Star VaultGuide on GitHub"
+        >
+          <Star className="w-3.5 h-3.5 text-amber-700 fill-amber-500/20 group-hover:fill-amber-500 transition-colors shrink-0" />
+          <span>Star on GitHub</span>
+        </a>
       </header>
 
       {/* Main Viewport Content Container */}
@@ -278,11 +300,20 @@ export default function App() {
             onScenarioChange={handleBackupScenarioChange}
           />
         )}
+
+        {activeTab === 'about' && (
+          <AboutView
+            onSelectTab={handleSelectTab}
+            onSelectOnboarding={handleSelectOnboarding}
+            onOpenTerms={handleOpenTerms}
+          />
+        )}
       </main>
 
       {/* Global Application Footer */}
       <Footer 
         onOpenTerms={handleOpenTerms}
+        onOpenAbout={() => handleSelectTab('about')}
       />
 
       {/* Mobile & Tablet Sticky Bottom Navigation */}

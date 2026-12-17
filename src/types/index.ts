@@ -1,5 +1,6 @@
 export type ActiveTab = 
   | 'overview' 
   | 'onboarding'
-  | 'backup';
+  | 'backup'
+  | 'about';
 
