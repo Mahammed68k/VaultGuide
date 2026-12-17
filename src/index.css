@@ -491,3 +491,15 @@ main > div:nth-of-type(1),
     width: 100% !important;
   }
 }
+
+/* Liquid Glass Optical Lensing Surface */
+.liquid-glass-lens-surface {
+  -webkit-backdrop-filter: blur(18px) saturate(1.9) contrast(1.04) brightness(1.04);
+  backdrop-filter: blur(18px) saturate(1.9) contrast(1.04) brightness(1.04);
+}
+
+.liquid-glass-capsule-lens {
+  -webkit-backdrop-filter: blur(12px) saturate(2.1) brightness(1.06);
+  backdrop-filter: blur(12px) saturate(2.1) brightness(1.06);
+}
+

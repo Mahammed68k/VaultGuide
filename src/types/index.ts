@@ -1,6 +1,6 @@
-export type ActiveTab = 
-  | 'overview' 
+export type ActiveTab =
+  | 'overview'
   | 'onboarding'
   | 'backup'
-  | 'about';
-
+  | 'about'
+  | 'notfound';

@@ -8,10 +8,20 @@ import { TermsPoliciesModal } from './components/TermsPoliciesModal';
 import IntroScreen from './components/IntroScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { AboutView } from './components/AboutView';
+import { NotFoundView } from './components/NotFoundView';
 import { Star } from 'lucide-react';
 
 type PolicyTab = 'terms' | 'privacy' | 'security';
 type EngineType = 'sftp' | 'nextcloud';
+
+const GITHUB_REPO_API = 'https://api.github.com/repos/Mahammed68k/VaultGuide';
+
+const formatStarCount = (count: number): string => {
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  }
+  return String(count);
+};
 
 const SFTP_STEP_SLUGS: Record<number, string> = {
   1: 'install-software',
@@ -81,6 +91,10 @@ const parseRouteState = (pathname: string): {
 } => {
   const path = normalizePath(pathname);
 
+  if (path === '/' || path === '/index.html') {
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+  }
+
   if (path === '/terms') {
     return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'terms' };
   }
@@ -91,40 +105,82 @@ const parseRouteState = (pathname: string): {
     return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'security' };
   }
 
-  if (path === '/direct-sftp' || path.startsWith('/direct-sftp/')) {
-    const sub = path.slice('/direct-sftp/'.length);
-    const matchedStep = Object.entries(SFTP_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
+  if (path === '/direct-sftp') {
     return {
       tab: 'onboarding',
       engine: 'sftp',
-      step: matchedStep ? Number(matchedStep) : 1,
+      step: 1,
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
       policyTab: 'terms'
     };
   }
 
-  if (path === '/nextcloud-aio' || path.startsWith('/nextcloud-aio/')) {
-    const sub = path.slice('/nextcloud-aio/'.length);
-    const matchedStep = Object.entries(NEXTCLOUD_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
+  if (path.startsWith('/direct-sftp/')) {
+    const sub = path.slice('/direct-sftp/'.length);
+    const matchedStep = Object.entries(SFTP_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
+    if (!matchedStep) {
+      return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+    }
+    return {
+      tab: 'onboarding',
+      engine: 'sftp',
+      step: Number(matchedStep),
+      backupScenario: 'troubleshooting',
+      isTermsOpen: false,
+      policyTab: 'terms'
+    };
+  }
+
+  if (path === '/nextcloud-aio') {
     return {
       tab: 'onboarding',
       engine: 'nextcloud',
-      step: matchedStep ? Number(matchedStep) : 1,
+      step: 1,
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
       policyTab: 'terms'
     };
   }
 
-  if (path === '/resilience-recovery' || path.startsWith('/resilience-recovery/')) {
-    const sub = path.slice('/resilience-recovery/'.length);
-    const matchedScenario = (Object.entries(BACKUP_SCENARIO_SLUGS).find(([, slug]) => slug === sub)?.[0] as BackupScenarioTab | undefined);
+  if (path.startsWith('/nextcloud-aio/')) {
+    const sub = path.slice('/nextcloud-aio/'.length);
+    const matchedStep = Object.entries(NEXTCLOUD_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
+    if (!matchedStep) {
+      return { tab: 'notfound', engine: 'nextcloud', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+    }
+    return {
+      tab: 'onboarding',
+      engine: 'nextcloud',
+      step: Number(matchedStep),
+      backupScenario: 'troubleshooting',
+      isTermsOpen: false,
+      policyTab: 'terms'
+    };
+  }
+
+  if (path === '/resilience-recovery') {
     return {
       tab: 'backup',
       engine: 'sftp',
       step: 1,
-      backupScenario: matchedScenario || 'troubleshooting',
+      backupScenario: 'troubleshooting',
+      isTermsOpen: false,
+      policyTab: 'terms'
+    };
+  }
+
+  if (path.startsWith('/resilience-recovery/')) {
+    const sub = path.slice('/resilience-recovery/'.length);
+    const matchedScenario = (Object.entries(BACKUP_SCENARIO_SLUGS).find(([, slug]) => slug === sub)?.[0] as BackupScenarioTab | undefined);
+    if (!matchedScenario) {
+      return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+    }
+    return {
+      tab: 'backup',
+      engine: 'sftp',
+      step: 1,
+      backupScenario: matchedScenario,
       isTermsOpen: false,
       policyTab: 'terms'
     };
@@ -134,18 +190,20 @@ const parseRouteState = (pathname: string): {
     return { tab: 'about', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
   }
 
-  return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+  return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
 };
 
 export default function App() {
   const [initialRoute] = useState(() => parseRouteState(window.location.pathname));
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(initialRoute.tab !== 'notfound');
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
+  const [notFoundPath, setNotFoundPath] = useState<string>(() => window.location.pathname);
   const [onboardingEngine, setOnboardingEngine] = useState<EngineType>(initialRoute.engine);
   const [onboardingStep, setOnboardingStep] = useState<number>(initialRoute.step);
   const [backupScenario, setBackupScenario] = useState<BackupScenarioTab>(initialRoute.backupScenario);
   const [isTermsOpen, setIsTermsOpen] = useState<boolean>(initialRoute.isTermsOpen);
   const [termsInitialTab, setTermsInitialTab] = useState<PolicyTab>(initialRoute.policyTab);
+  const [githubStars, setGithubStars] = useState<number | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.add('theme-light');
@@ -154,7 +212,41 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+    let lastFetchedAt = 0;
+
+    const fetchStarCount = async (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastFetchedAt < 15000) return;
+      lastFetchedAt = now;
+      try {
+        const res = await fetch(GITHUB_REPO_API, {
+          headers: { Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (isMounted && typeof data?.stargazers_count === 'number') {
+          setGithubStars(data.stargazers_count);
+        }
+      } catch {
+        // Ignore transient network or rate-limit errors gracefully
+      }
+    };
+
+    fetchStarCount(true);
+    const handleFocus = () => fetchStarCount(false);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      isMounted = false;
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, []);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.title = activeTab === 'notfound'
+      ? '404 — Page Not Found | VaultGuide'
+      : 'VaultGuide: Self-Hosted Private Cloud & SFTP Stack';
   }, [activeTab]);
 
   useEffect(() => {
@@ -169,6 +261,7 @@ export default function App() {
 
       const parsed = parseRouteState(path);
       setActiveTab(parsed.tab);
+      setNotFoundPath(window.location.pathname);
       setOnboardingEngine(parsed.engine);
       setOnboardingStep(parsed.step);
       setBackupScenario(parsed.backupScenario);
@@ -232,6 +325,10 @@ export default function App() {
 
   const handleCloseTerms = () => {
     setIsTermsOpen(false);
+    if (activeTab === 'notfound') {
+      pushUrl(notFoundPath);
+      return;
+    }
     pushUrl(getPathForView(activeTab, onboardingEngine, onboardingStep, backupScenario));
   };
 
@@ -273,6 +370,11 @@ export default function App() {
         >
           <Star className="w-3.5 h-3.5 text-amber-700 fill-amber-500/20 group-hover:fill-amber-500 transition-colors shrink-0" />
           <span>Star on GitHub</span>
+          {githubStars !== null && (
+            <span className="ml-0.5 pl-1.5 border-l border-[#dfcebd] text-[11px] font-mono font-bold text-amber-900">
+              {formatStarCount(githubStars)}
+            </span>
+          )}
         </a>
       </header>
 
@@ -308,6 +410,14 @@ export default function App() {
             onOpenTerms={handleOpenTerms}
           />
         )}
+
+        {activeTab === 'notfound' && (
+          <NotFoundView
+            pathname={notFoundPath}
+            onSelectTab={handleSelectTab}
+            onSelectOnboarding={handleSelectOnboarding}
+          />
+        )}
       </main>
 
       {/* Global Application Footer */}
@@ -317,18 +427,20 @@ export default function App() {
       />
 
       {/* Mobile & Tablet Sticky Bottom Navigation */}
-      <MobileBottomNav
-        activeTab={activeTab}
-        onboardingEngine={onboardingEngine}
-        isTermsOpen={isTermsOpen}
-        onSelectTab={handleSelectTab}
-        onSelectOnboarding={handleSelectOnboarding}
-        onOpenTerms={() => {
-          if (!isTermsOpen) {
-            handleOpenTerms('terms');
-          }
-        }}
-      />
+      {!showIntro && (
+        <MobileBottomNav
+          activeTab={activeTab}
+          onboardingEngine={onboardingEngine}
+          isTermsOpen={isTermsOpen}
+          onSelectTab={handleSelectTab}
+          onSelectOnboarding={handleSelectOnboarding}
+          onOpenTerms={() => {
+            if (!isTermsOpen) {
+              handleOpenTerms('terms');
+            }
+          }}
+        />
+      )}
 
       {/* Modals & Overlays */}
       <TermsPoliciesModal

@@ -390,47 +390,47 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
       {/* Option 1 Content: Shutdown code */}
       {controlProcessTab === 'shutdown' && (
-        <div className="space-y-4 bg-slate-900/60 p-5 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
+        <div className="space-y-4 bg-slate-900/60 p-4 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
             <span>Shutdown</span>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {/* Left: 3 steps stacked */}
-            <div className="flex-1 space-y-2 text-xs min-w-0">
+            <div className="w-full sm:flex-1 space-y-2 text-xs min-w-0">
               {/* 1. Stop FileZilla Server */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium truncate">Stop FileZilla Server</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Stop FileZilla Server</span>
               </div>
 
               {/* 2. Disconnect Tailscale */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium truncate">Disconnect Tailscale</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Disconnect Tailscale</span>
               </div>
 
               {/* 3. Screen Normal (3 Min) */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium truncate">Screen Normal (3 Min)</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Screen Normal (3 Min)</span>
               </div>
             </div>
 
             {/* Middle Bracket connecting all 3 steps to copy button */}
-            <div className="flex items-center justify-center shrink-0 text-slate-500 select-none">
+            <div className="hidden sm:flex items-center justify-center shrink-0 text-slate-500 select-none">
               <svg className="w-4 h-[96px] text-slate-500" viewBox="0 0 14 84" fill="none">
                 <path d="M 2 4 C 6 4, 7 20, 7 38 C 7 41, 12 42, 12 42 C 12 42, 7 43, 7 46 C 7 64, 6 80, 2 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
               </svg>
             </div>
 
             {/* Right: Shutdown copy button vertically centered in the middle */}
-            <div className="shrink-0 flex items-center justify-center">
+            <div className="w-full sm:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => copyToClipboard(shutdownCombinedCmd, 'proc-shutdown-all')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
                 title="Copy all 3 shutdown commands into PowerShell"
               >
                 {copiedId === 'proc-shutdown-all' ? (
@@ -452,47 +452,47 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
       {/* Option 2 Content: Retrieve code */}
       {controlProcessTab === 'retrieve' && (
-        <div className="space-y-4 bg-slate-900/60 p-5 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
+        <div className="space-y-4 bg-slate-900/60 p-4 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
             <span>Retrieve</span>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {/* Left: 3 steps stacked */}
-            <div className="flex-1 space-y-2 text-xs min-w-0">
+            <div className="w-full sm:flex-1 space-y-2 text-xs min-w-0">
               {/* 1. Start FileZilla Server */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium truncate">Start FileZilla Server</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Start FileZilla Server</span>
               </div>
 
               {/* 2. Reconnect Tailscale */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium truncate">Reconnect Tailscale (tailscale up)</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Reconnect Tailscale (tailscale up)</span>
               </div>
 
               {/* 3. Screen Time 24/7 Always-On */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium truncate">Host 24/7 Mode (Never Sleep)</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Host 24/7 Mode (Never Sleep)</span>
               </div>
             </div>
 
             {/* Middle Bracket connecting all 3 steps to copy button */}
-            <div className="flex items-center justify-center shrink-0 text-slate-500 select-none">
+            <div className="hidden sm:flex items-center justify-center shrink-0 text-slate-500 select-none">
               <svg className="w-4 h-[96px] text-slate-500" viewBox="0 0 14 84" fill="none">
                 <path d="M 2 4 C 6 4, 7 20, 7 38 C 7 41, 12 42, 12 42 C 12 42, 7 43, 7 46 C 7 64, 6 80, 2 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
               </svg>
             </div>
 
             {/* Right: Retrieve copy button vertically centered in the middle */}
-            <div className="shrink-0 flex items-center justify-center">
+            <div className="w-full sm:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => copyToClipboard(retrieveCombinedCmd, 'proc-retrieve-all')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
                 title="Copy all 3 retrieve commands into PowerShell"
               >
                 {copiedId === 'proc-retrieve-all' ? (
@@ -514,47 +514,47 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
       {/* Option: Restart code */}
       {controlProcessTab === 'restart' && (
-        <div className="space-y-4 bg-slate-900/60 p-5 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
+        <div className="space-y-4 bg-slate-900/60 p-4 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <RefreshCw className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Restart</span>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {/* Left: 3 steps stacked */}
-            <div className="flex-1 space-y-2 text-xs min-w-0">
+            <div className="w-full sm:flex-1 space-y-2 text-xs min-w-0">
               {/* 1. Restart FileZilla Server */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium truncate">Restart FileZilla Server</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Restart FileZilla Server</span>
               </div>
 
               {/* 2. Reset Tailscale Connection */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium truncate">Reset Tailscale Connection</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Reset Tailscale Connection</span>
               </div>
 
               {/* 3. Flush DNS Cache */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium truncate">Flush DNS Cache</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Flush DNS Cache</span>
               </div>
             </div>
 
             {/* Middle Bracket connecting all 3 steps to copy button */}
-            <div className="flex items-center justify-center shrink-0 text-slate-500 select-none">
+            <div className="hidden sm:flex items-center justify-center shrink-0 text-slate-500 select-none">
               <svg className="w-4 h-[96px] text-slate-500" viewBox="0 0 14 84" fill="none">
                 <path d="M 2 4 C 6 4, 7 20, 7 38 C 7 41, 12 42, 12 42 C 12 42, 7 43, 7 46 C 7 64, 6 80, 2 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
               </svg>
             </div>
 
             {/* Right: Restart copy button vertically centered in the middle */}
-            <div className="shrink-0 flex items-center justify-center">
+            <div className="w-full sm:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => copyToClipboard(restartCombinedCmd, 'proc-restart-all')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
                 title="Copy all 3 restart commands into PowerShell"
               >
                 {copiedId === 'proc-restart-all' ? (
@@ -576,47 +576,47 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
       {/* Option: Status code */}
       {controlProcessTab === 'status' && (
-        <div className="space-y-4 bg-slate-900/60 p-5 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
+        <div className="space-y-4 bg-slate-900/60 p-4 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <Activity className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Status</span>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {/* Left: 3 steps stacked */}
-            <div className="flex-1 space-y-2 text-xs min-w-0">
+            <div className="w-full sm:flex-1 space-y-2 text-xs min-w-0">
               {/* 1. FileZilla Service Status */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium truncate">FileZilla Service Status</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">FileZilla Service Status</span>
               </div>
 
               {/* 2. Tailscale Mesh Status & IP Check */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium truncate">Tailscale Mesh Status & IP Check</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Tailscale Mesh Status & IP Check</span>
               </div>
 
               {/* 3. Test TCP Port 22 SFTP Listener */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium truncate">Test TCP Port 22 SFTP Listener</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Test TCP Port 22 SFTP Listener</span>
               </div>
             </div>
 
             {/* Middle Bracket connecting all 3 steps to copy button */}
-            <div className="flex items-center justify-center shrink-0 text-slate-500 select-none">
+            <div className="hidden sm:flex items-center justify-center shrink-0 text-slate-500 select-none">
               <svg className="w-4 h-[96px] text-slate-500" viewBox="0 0 14 84" fill="none">
                 <path d="M 2 4 C 6 4, 7 20, 7 38 C 7 41, 12 42, 12 42 C 12 42, 7 43, 7 46 C 7 64, 6 80, 2 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
               </svg>
             </div>
 
             {/* Right: Status copy button vertically centered in the middle */}
-            <div className="shrink-0 flex items-center justify-center">
+            <div className="w-full sm:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => copyToClipboard(statusCombinedCmd, 'proc-status-all')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
                 title="Copy all 3 status diagnostic commands into PowerShell"
               >
                 {copiedId === 'proc-status-all' ? (
@@ -638,47 +638,47 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
       {/* Option 5 Content: Permanent Delete All code */}
       {controlProcessTab === 'delete' && (
-        <div className="space-y-4 bg-slate-900/60 p-5 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
+        <div className="space-y-4 bg-slate-900/60 p-4 sm:p-6 rounded-2xl border border-slate-800/80 w-full max-w-4xl shadow-sm">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <Trash2 className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Permanent Delete</span>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {/* Left: 3 steps stacked */}
-            <div className="flex-1 space-y-2 text-xs min-w-0">
+            <div className="w-full sm:flex-1 space-y-2 text-xs min-w-0">
               {/* 1. Tailscale Delete */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium truncate">Delete Tailscale (Uninstall)</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Delete Tailscale (Uninstall)</span>
               </div>
 
               {/* 2. FileZilla Server Delete */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium truncate">Delete FileZilla Server (Uninstall)</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Delete FileZilla Server (Uninstall)</span>
               </div>
 
               {/* 3. Screen time normal mode to 3 minutes */}
-              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+              <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium truncate">Screen Normal (3 Min)</span>
+                <span className="text-slate-200 font-medium sm:truncate leading-snug">Screen Normal (3 Min)</span>
               </div>
             </div>
 
             {/* Middle Bracket connecting all 3 steps to copy button */}
-            <div className="flex items-center justify-center shrink-0 text-slate-500 select-none">
+            <div className="hidden sm:flex items-center justify-center shrink-0 text-slate-500 select-none">
               <svg className="w-4 h-[96px] text-slate-500" viewBox="0 0 14 84" fill="none">
                 <path d="M 2 4 C 6 4, 7 20, 7 38 C 7 41, 12 42, 12 42 C 12 42, 7 43, 7 46 C 7 64, 6 80, 2 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
               </svg>
             </div>
 
             {/* Right: perment delete all copy button vertically centered in the middle */}
-            <div className="shrink-0 flex items-center justify-center">
+            <div className="w-full sm:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => copyToClipboard(permanentDeleteCombinedCmd, 'proc-delete-all')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs"
                 title="Copy all 3 permanent deletion commands into PowerShell"
               >
                 {copiedId === 'proc-delete-all' ? (
@@ -708,41 +708,41 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
       {/* Top Banner */}
       <div className="space-y-4">
         {engine === 'sftp' ? (
-          <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-6">
-            {/* Left Column: Title, Description, Pills, and Step Navigation Bar */}
-            <div className="flex-1 min-w-0 flex flex-col justify-between">
-              <div className="text-left max-lg:text-center">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
+          <div className="flex flex-col max-[899px]:gap-5 min-[900px]:max-lg:flex-row min-[900px]:max-lg:items-stretch lg:flex-row lg:items-stretch justify-between gap-6">
+            {/* Left Column on Desktop; unwraps via contents on Mobile & Tablet so Title/Badges (1st), Video (2nd), and Step Nav (3rd) stack cleanly */}
+            <div className="flex-1 min-w-0 flex flex-col justify-between max-[899px]:contents">
+              <div className="text-left max-[899px]:text-center max-[899px]:order-1">
+                <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[#2d1c10] max-[899px]:text-[length:clamp(19.5px,5.35vw,40px)] max-[899px]:tracking-[-0.03em] max-[899px]:leading-tight min-[900px]:max-lg:text-[24px] max-lg:whitespace-nowrap">
                   <span>Direct SFTP Getting Started Guide</span>
                 </h1>
-                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-lg:max-w-xl max-lg:mx-auto leading-relaxed">
+                <p className="text-xs max-[899px]:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-[899px]:max-w-xl max-[899px]:mx-auto leading-relaxed text-justify">
                   Fastest, lightest private cloud setup: Direct <strong>FileZilla Server</strong> + <strong>Tailscale WireGuard</strong>. Delivers maximum disk throughput, 4K streaming with ~15 MB RAM overhead, zero database indexing lag, and complete isolation on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports.
                 </p>
 
-                {/* Best Points Feature Highlights (Side-by-Side 2-Column Grid) */}
-                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-fit max-lg:mx-auto lg:mx-0 text-left">
-                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                {/* Best Points Feature Highlights (2-Column on Mobile & Tablet, Line-by-Line on Desktop) */}
+                <div className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 sm:gap-x-6 gap-y-1.5 lg:gap-y-1 pt-3 lg:pt-2.5 lg:pb-3 w-fit max-[899px]:mx-auto min-[900px]:max-lg:mx-0 lg:mx-0 text-left">
+                  <span className="flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>~15 MB RAM Footprint</span>
                   </span>
-                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                  <span className="flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-[5px]" />
                     <span>Direct Raw Disk Speed</span>
                   </span>
-                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                  <span className="flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>Zero Indexing Lag</span>
                   </span>
-                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-emerald-800 leading-snug">
+                  <span className="flex items-start gap-2 text-[11px] sm:text-xs font-medium text-emerald-800 leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 mt-[5px]" />
                     <span>Zero Open Router Ports</span>
                   </span>
                 </div>
               </div>
 
-              {/* 5-Step Navigation Bar - Integrated Directly in Left Column */}
-              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-5 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
-                <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+              {/* 5-Step Navigation Bar - Bottom-Left on Desktop; 3rd (Below Video) on Mobile & Tablet */}
+              <nav aria-label="Step Tracker" className="w-full mt-auto max-[899px]:mt-0 max-[899px]:order-3 p-1.5 max-md:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-md:rounded-2xl border border-slate-800/90 shadow-sm">
+                <ol className="grid grid-cols-2 sm:max-md:grid-cols-3 md:max-lg:grid-cols-5 lg:grid-cols-5 gap-1.5">
                   {currentSteps.map((s) => {
                     const isDone = completedMinutes.includes(s.minute);
                     const isCurrent = activeMinute === s.minute;
@@ -750,14 +750,14 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                       <li key={s.minute} className={s.minute === 5 ? 'col-span-2 sm:col-span-1' : ''}>
                         <button
                           onClick={() => handleMinuteChange(s.minute)}
-                          className={`w-full px-2.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                          className={`w-full px-2.5 md:max-lg:px-1.5 py-1.5 max-md:py-2 rounded-lg max-md:rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             isCurrent
                               ? 'bg-slate-900 border border-cyan-500/40 text-white shadow-2xs'
                               : 'bg-transparent border border-transparent hover:bg-slate-900/50 hover:border-slate-800/80 text-slate-400 hover:text-slate-200'
                           }`}
                           title={`Minute ${s.minute}: ${s.title}`}
                         >
-                          <div className="flex items-center gap-1.5 min-w-0 w-full">
+                          <div className="flex items-center gap-1.5 min-[900px]:max-lg:gap-1 min-w-0 w-full">
                             <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 transition-colors ${
                               isDone
                                 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
@@ -768,7 +768,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                               {isDone ? <Check className="w-2.5 h-2.5" /> : s.minute}
                             </span>
 
-                            <span className={`text-[11px] font-medium truncate ${
+                            <span className={`text-[11px] min-[900px]:max-lg:text-[10px] font-medium truncate ${
                               isCurrent ? 'text-white font-semibold' : isDone ? 'text-slate-300' : 'text-slate-400'
                             }`}>
                               {s.shortTitle}
@@ -782,8 +782,8 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
               </nav>
             </div>
 
-            {/* Right Column: In-Page Walkthrough Video Player */}
-            <div className="w-full sm:w-[380px] md:w-[420px] lg:w-[420px] xl:w-[460px] max-w-[560px] shrink-0 self-center lg:self-start">
+            {/* Right Column on Desktop; 2nd (Directly Below Description Block) on Mobile & Tablet */}
+            <div className="max-[899px]:order-2 w-full sm:max-[899px]:w-[380px] md:max-[899px]:w-[420px] min-[900px]:max-lg:w-[340px] min-[900px]:max-lg:self-start lg:w-[420px] xl:w-[460px] max-w-[560px] shrink-0 self-center lg:self-start">
               <div className="relative w-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 sm:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
                 {!isPlayingWalkthrough ? (
                   <button
@@ -837,19 +837,19 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             </div>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-6">
-            {/* Left Column: Title, Description, Pills, and Step Navigation Bar */}
-            <div className="flex-1 min-w-0 flex flex-col justify-between">
-              <div className="text-left max-lg:text-center">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
+          <div className="flex flex-col max-[899px]:gap-5 min-[900px]:max-lg:flex-row min-[900px]:max-lg:items-stretch lg:flex-row lg:items-stretch justify-between gap-6">
+            {/* Left Column on Desktop; unwraps via contents on Mobile & Tablet so Title/Badges (1st), Video (2nd), and Step Nav (3rd) stack cleanly */}
+            <div className="flex-1 min-w-0 flex flex-col justify-between max-[899px]:contents">
+              <div className="text-left max-[899px]:text-center max-[899px]:order-1">
+                <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[#2d1c10] max-[899px]:text-[length:clamp(19.5px,5.35vw,40px)] max-[899px]:tracking-[-0.03em] max-[899px]:leading-tight min-[900px]:max-lg:text-[24px] max-lg:whitespace-nowrap">
                   <span>Nextcloud AIO Getting Started Guide</span>
                 </h1>
-                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-lg:max-w-xl max-lg:mx-auto leading-relaxed">
+                <p className="text-xs max-[899px]:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-[899px]:max-w-xl max-[899px]:mx-auto leading-relaxed text-justify">
                   Enterprise personal cloud setup: Full <strong>Google Photos & Drive replacement</strong> via <strong>Docker AIO</strong> + <strong>Tailscale Serve HTTPS</strong>. Delivers native automatic background camera backup, web file portal, AI photo album indexing (Memories), automated 3-2-1 BorgBackup snapshots, and local drive storage on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports and zero domain subscription costs.
                 </p>
 
                 {/* Best Points Feature Highlights (Side-by-Side 2-Column Grid) */}
-                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-fit max-lg:mx-auto lg:mx-0 text-left">
+                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-fit max-[899px]:mx-auto min-[900px]:max-lg:mx-0 lg:mx-0 text-left">
                   <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-[5px]" />
                     <span>Google Photos & Drive Clone</span>
@@ -873,9 +873,9 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                 </div>
               </div>
 
-              {/* Step Navigation Bar for Nextcloud */}
-              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-5 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
-                <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+              {/* Step Navigation Bar for Nextcloud - Bottom-Left on Desktop; 3rd (Below Video) on Mobile & Tablet */}
+              <nav aria-label="Step Tracker" className="w-full mt-auto max-[899px]:mt-0 max-[899px]:order-3 p-1.5 max-md:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-md:rounded-2xl border border-slate-800/90 shadow-sm">
+                <ol className="grid grid-cols-2 sm:max-md:grid-cols-3 md:max-lg:grid-cols-5 lg:grid-cols-5 gap-1.5">
                   {currentSteps.map((s) => {
                     const isDone = completedMinutes.includes(s.minute);
                     const isCurrent = activeMinute === s.minute;
@@ -883,14 +883,14 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                       <li key={s.minute} className={s.minute === 5 ? 'col-span-2 sm:col-span-1' : ''}>
                         <button
                           onClick={() => handleMinuteChange(s.minute)}
-                          className={`w-full px-2.5 py-1.5 max-lg:py-2 rounded-lg max-lg:rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                          className={`w-full px-2.5 md:max-lg:px-1.5 py-1.5 max-md:py-2 rounded-lg max-md:rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             isCurrent
                               ? 'bg-slate-900 border border-cyan-500/40 text-white shadow-2xs'
                               : 'bg-transparent border border-transparent hover:bg-slate-900/50 hover:border-slate-800/80 text-slate-400 hover:text-slate-200'
                           }`}
                           title={`Minute ${s.minute}: ${s.title}`}
                         >
-                          <div className="flex items-center gap-1.5 min-w-0 w-full">
+                          <div className="flex items-center gap-1.5 min-[900px]:max-lg:gap-1 min-w-0 w-full">
                             <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 transition-colors ${
                               isDone
                                 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
@@ -901,7 +901,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                               {isDone ? <Check className="w-2.5 h-2.5" /> : s.minute}
                             </span>
 
-                            <span className={`text-[11px] font-medium truncate ${
+                            <span className={`text-[11px] min-[900px]:max-lg:text-[10px] font-medium truncate ${
                               isCurrent ? 'text-white font-semibold' : isDone ? 'text-slate-300' : 'text-slate-400'
                             }`}>
                               {s.shortTitle}
@@ -915,8 +915,8 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
               </nav>
             </div>
 
-            {/* Right Column: In-Page Walkthrough Video Player (Nextcloud Coming Soon clip) */}
-            <div className="w-full sm:w-[380px] md:w-[420px] lg:w-[420px] xl:w-[460px] max-w-[560px] shrink-0 self-center lg:self-start">
+            {/* Right Column on Desktop; 2nd (Directly Below Description Block) on Mobile & Tablet */}
+            <div className="max-[899px]:order-2 w-full sm:max-[899px]:w-[380px] md:max-[899px]:w-[420px] min-[900px]:max-lg:w-[340px] min-[900px]:max-lg:self-start lg:w-[420px] xl:w-[460px] max-w-[560px] shrink-0 self-center lg:self-start">
               <div className="relative w-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 sm:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
                 {!isPlayingWalkthrough ? (
                   <button

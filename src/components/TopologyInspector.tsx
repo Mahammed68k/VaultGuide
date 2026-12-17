@@ -108,7 +108,7 @@ export const TopologyInspector: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Sleek Connected Pipeline Bar (No Black Shades) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 max-lg:gap-2.5 p-1.5 max-lg:p-2 bg-[#f5ece1]/90 rounded-xl max-lg:rounded-2xl border border-[#dfcebd] shadow-2xs">
+      <div className="grid grid-cols-2 sm:max-md:grid-cols-3 md:max-lg:grid-cols-6 lg:grid-cols-6 gap-2 max-md:gap-2.5 md:max-lg:gap-1.5 p-1.5 max-md:p-2 bg-[#f5ece1]/90 rounded-xl max-md:rounded-2xl border border-[#dfcebd] shadow-2xs">
         {nodes.map((node) => {
           const isSelected = selectedNode === node.id;
           const NodeIcon = node.icon;
@@ -116,24 +116,24 @@ export const TopologyInspector: React.FC = () => {
             <button
               key={node.id}
               onClick={() => setSelectedNode(node.id)}
-              className={`relative overflow-hidden flex items-center gap-2.5 px-3 py-2.5 max-lg:py-3 rounded-lg max-lg:rounded-xl text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
+              className={`relative overflow-hidden flex items-center gap-2.5 md:max-[899.98px]:gap-1 min-[900px]:max-lg:gap-1.5 px-3 md:max-[899.98px]:px-1 min-[900px]:max-lg:px-2 py-2.5 max-md:py-3 rounded-lg max-md:rounded-xl text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
                 isSelected
                   ? 'bg-white text-amber-950 font-bold border border-amber-400 shadow-xs ring-1 ring-amber-400/30'
                   : 'bg-transparent text-[#6b4c35] hover:text-[#2d1c10] hover:bg-amber-100/70 active:bg-amber-200/50 border border-transparent'
               }`}
             >
-              <div className={`p-2 rounded-lg max-lg:rounded-xl shrink-0 transition-colors ${
+              <div className={`p-2 md:max-[899.98px]:p-1 min-[900px]:max-lg:p-1.5 rounded-lg max-md:rounded-xl shrink-0 transition-colors ${
                 isSelected 
                   ? 'bg-amber-600 text-white shadow-xs' 
                   : 'bg-amber-100/90 text-amber-800'
               }`}>
-                <NodeIcon className="w-4 h-4" />
+                <NodeIcon className="w-4 h-4 md:max-lg:w-3.5 md:max-lg:h-3.5" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className={`text-xs leading-tight ${isSelected ? 'font-bold text-amber-950' : 'font-semibold text-[#2d1c10]'}`}>
+                <div className={`text-xs md:max-[899.98px]:text-[10px] min-[900px]:max-lg:text-[11px] leading-tight ${isSelected ? 'font-bold text-amber-950' : 'font-semibold text-[#2d1c10]'}`}>
                   {node.label}
                 </div>
-                <div className={`text-[10px] leading-tight font-mono mt-0.5 ${isSelected ? 'text-amber-800 font-medium' : 'text-[#8c6b51]'}`}>
+                <div className={`text-[10px] md:max-[899.98px]:text-[8.5px] min-[900px]:max-lg:text-[9.5px] leading-tight font-mono mt-0.5 ${isSelected ? 'text-amber-800 font-medium' : 'text-[#8c6b51]'}`}>
                   {node.sub}
                 </div>
               </div>
@@ -165,11 +165,11 @@ export const TopologyInspector: React.FC = () => {
         </div>
 
         {/* Technical Specs List - Clean Borderless Theme Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:max-md:grid-cols-2 md:max-lg:grid-cols-4 lg:grid-cols-4 gap-3 text-xs">
           {Object.entries(activeNode.details)
             .filter(([k]) => k !== 'title' && k !== 'description')
             .map(([key, val], idx) => (
-              <div key={idx} className="p-3.5 max-lg:p-4 bg-[#f5ece1]/70 hover:bg-[#f5ece1] rounded-xl max-lg:rounded-2xl space-y-1.5 transition-colors">
+              <div key={idx} className="p-3.5 max-md:p-4 md:max-[899.98px]:p-3 bg-[#f5ece1]/70 hover:bg-[#f5ece1] rounded-xl max-md:rounded-2xl space-y-1.5 transition-colors">
                 <span className="text-[10px] uppercase font-mono tracking-wider text-[#8c6b51] font-semibold block">
                   {key.replace(/([A-Z])/g, ' $1')}
                 </span>
