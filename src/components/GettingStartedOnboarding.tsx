@@ -715,33 +715,33 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
                   <span>Direct SFTP Getting Started Guide</span>
                 </h1>
-                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-3 max-sm:mt-2.5 max-lg:max-w-2xl max-lg:mx-auto leading-relaxed">
+                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-lg:max-w-xl max-lg:mx-auto leading-relaxed">
                   Fastest, lightest private cloud setup: Direct <strong>FileZilla Server</strong> + <strong>Tailscale WireGuard</strong>. Delivers maximum disk throughput, 4K streaming with ~15 MB RAM overhead, zero database indexing lag, and complete isolation on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports.
                 </p>
 
-                {/* Best Points Feature Highlights (Vertical List) */}
-                <div className="flex flex-col items-start max-lg:items-center gap-1.5 pt-3.5 max-sm:pt-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                {/* Best Points Feature Highlights (Side-by-Side 2-Column Grid) */}
+                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-fit max-lg:mx-auto lg:mx-0 text-left">
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>~15 MB RAM Footprint</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-[5px]" />
                     <span>Direct Raw Disk Speed</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>Zero Indexing Lag</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-emerald-800 leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 mt-[5px]" />
                     <span>Zero Open Router Ports</span>
                   </span>
                 </div>
               </div>
 
               {/* 5-Step Navigation Bar - Integrated Directly in Left Column */}
-              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-6 max-sm:mt-5 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
+              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-5 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
                 <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                   {currentSteps.map((s) => {
                     const isDone = completedMinutes.includes(s.minute);
@@ -844,37 +844,37 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
                   <span>Nextcloud AIO Getting Started Guide</span>
                 </h1>
-                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-2 max-sm:mt-1.5 max-lg:max-w-2xl max-lg:mx-auto leading-relaxed">
+                <p className="text-xs max-lg:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-lg:max-w-xl max-lg:mx-auto leading-relaxed">
                   Enterprise personal cloud setup: Full <strong>Google Photos & Drive replacement</strong> via <strong>Docker AIO</strong> + <strong>Tailscale Serve HTTPS</strong>. Delivers native automatic background camera backup, web file portal, AI photo album indexing (Memories), automated 3-2-1 BorgBackup snapshots, and local drive storage on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports and zero domain subscription costs.
                 </p>
 
-                {/* Best Points Feature Highlights (Vertical List) */}
-                <div className="flex flex-col items-start max-lg:items-center gap-1.5 pt-2 max-lg:pt-3 max-sm:pt-2.5">
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                {/* Best Points Feature Highlights (Side-by-Side 2-Column Grid) */}
+                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-fit max-lg:mx-auto lg:mx-0 text-left">
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-[5px]" />
                     <span>Google Photos & Drive Clone</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>Auto Camera Roll Sync (5G)</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-emerald-800 leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 mt-[5px]" />
                     <span>Free Tailscale HTTPS</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0 mt-[5px]" />
                     <span>3-2-1 BorgBackup Redundancy</span>
                   </span>
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4a2e1b]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                  <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>D:\PersonalCloud Native Mount</span>
                   </span>
                 </div>
               </div>
 
               {/* Step Navigation Bar for Nextcloud */}
-              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-4 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
+              <nav aria-label="Step Tracker" className="mt-auto max-lg:mt-5 p-1.5 max-lg:p-2 bg-slate-950/90 backdrop-blur-md rounded-xl max-lg:rounded-2xl border border-slate-800/90 shadow-sm">
                 <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                   {currentSteps.map((s) => {
                     const isDone = completedMinutes.includes(s.minute);
