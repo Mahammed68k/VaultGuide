@@ -343,7 +343,7 @@ export default function App() {
       <header className="relative z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 bg-[#fcf8f3] border-b border-[#dfcebd] transition-colors">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-3 text-left">
-            <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 flex items-center justify-center bg-amber-100/60 shadow-sm">
+            <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center bg-amber-100/60 shadow-sm">
               <img 
                 src="/logo.svg" 
                 alt="VaultGuide Logo" 
@@ -427,20 +427,19 @@ export default function App() {
       />
 
       {/* Mobile & Tablet Sticky Bottom Navigation */}
-      {!showIntro && (
-        <MobileBottomNav
-          activeTab={activeTab}
-          onboardingEngine={onboardingEngine}
-          isTermsOpen={isTermsOpen}
-          onSelectTab={handleSelectTab}
-          onSelectOnboarding={handleSelectOnboarding}
-          onOpenTerms={() => {
-            if (!isTermsOpen) {
-              handleOpenTerms('terms');
-            }
-          }}
-        />
-      )}
+      <MobileBottomNav
+        activeTab={activeTab}
+        onboardingEngine={onboardingEngine}
+        isTermsOpen={isTermsOpen}
+        isIntroActive={showIntro}
+        onSelectTab={handleSelectTab}
+        onSelectOnboarding={handleSelectOnboarding}
+        onOpenTerms={() => {
+          if (!isTermsOpen) {
+            handleOpenTerms('terms');
+          }
+        }}
+      />
 
       {/* Modals & Overlays */}
       <TermsPoliciesModal

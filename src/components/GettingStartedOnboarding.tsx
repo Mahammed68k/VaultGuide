@@ -711,16 +711,16 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col max-[899px]:gap-5 min-[900px]:max-lg:flex-row min-[900px]:max-lg:items-stretch lg:flex-row lg:items-stretch justify-between gap-6">
             {/* Left Column on Desktop; unwraps via contents on Mobile & Tablet so Title/Badges (1st), Video (2nd), and Step Nav (3rd) stack cleanly */}
             <div className="flex-1 min-w-0 flex flex-col justify-between max-[899px]:contents">
-              <div className="text-left max-[899px]:text-center max-[899px]:order-1">
-                <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[#2d1c10] max-[899px]:text-[length:clamp(19.5px,5.35vw,40px)] max-[899px]:tracking-[-0.03em] max-[899px]:leading-tight min-[900px]:max-lg:text-[24px] max-lg:whitespace-nowrap">
-                  <span>Direct SFTP Getting Started Guide</span>
+              <div className="w-full text-left max-sm:text-center max-[899px]:order-1">
+                <h1 className="w-full text-center text-2xl lg:text-3xl font-bold tracking-tight text-[#2d1c10] max-[899px]:text-[length:clamp(19.5px,5.2vw,42px)] max-[899px]:tracking-[-0.03em] max-[899px]:leading-tight min-[900px]:max-lg:text-[25px] max-lg:whitespace-nowrap">
+                  <span className="block w-full text-center">Direct SFTP Getting Started Guide</span>
                 </h1>
-                <p className="text-xs max-[899px]:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-[899px]:max-w-xl max-[899px]:mx-auto leading-relaxed text-justify">
+                <p className="w-full max-w-none text-xs max-[899px]:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 leading-relaxed text-justify">
                   Fastest, lightest private cloud setup: Direct <strong>FileZilla Server</strong> + <strong>Tailscale WireGuard</strong>. Delivers maximum disk throughput, 4K streaming with ~15 MB RAM overhead, zero database indexing lag, and complete isolation on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports.
                 </p>
 
-                {/* Best Points Feature Highlights (2-Column on Mobile & Tablet, Line-by-Line on Desktop) */}
-                <div className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 sm:gap-x-6 gap-y-1.5 lg:gap-y-1 pt-3 lg:pt-2.5 lg:pb-3 w-fit max-[899px]:mx-auto min-[900px]:max-lg:mx-0 lg:mx-0 text-left">
+                {/* Best Points Feature Highlights (2-Column Full-Width on Mobile & Tablet, Line-by-Line on Desktop) */}
+                <div className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 sm:gap-x-6 gap-y-1.5 lg:gap-y-1 pt-3 lg:pt-2.5 lg:pb-3 w-full text-left">
                   <span className="flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-[5px]" />
                     <span>~15 MB RAM Footprint</span>
@@ -783,13 +783,13 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             </div>
 
             {/* Right Column on Desktop; 2nd (Directly Below Description Block) on Mobile & Tablet */}
-            <div className="max-[899px]:order-2 w-full sm:max-[899px]:w-[380px] md:max-[899px]:w-[420px] min-[900px]:max-lg:w-[340px] min-[900px]:max-lg:self-start lg:w-[420px] xl:w-[460px] max-w-[560px] shrink-0 self-center lg:self-start">
-              <div className="relative w-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 sm:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
+            <div className="max-[899px]:order-2 w-full min-[900px]:max-lg:w-[340px] min-[900px]:max-lg:self-stretch lg:w-[420px] xl:w-[460px] lg:max-w-[560px] shrink-0 self-stretch lg:self-start">
+              <div className="relative w-full min-[900px]:max-lg:h-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 sm:max-lg:p-0 lg:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
                 {!isPlayingWalkthrough ? (
                   <button
                     type="button"
                     onClick={() => setIsPlayingWalkthrough(true)}
-                    className="group relative aspect-video w-full rounded-xl overflow-hidden bg-black flex flex-col items-center justify-center select-none cursor-pointer focus:outline-none"
+                    className="group relative aspect-video min-[900px]:max-lg:aspect-auto min-[900px]:max-lg:h-full w-full rounded-xl sm:max-lg:rounded-2xl overflow-hidden bg-black flex flex-col items-center justify-center select-none cursor-pointer focus:outline-none"
                     aria-label="Play 5-Minute Direct SFTP Walkthrough Video"
                   >
                     {/* Background Preview Video (First Frame preview) */}
@@ -810,7 +810,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                     </div>
                   </button>
                 ) : (
-                  <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black shadow-inner flex items-center justify-center">
+                  <div className="relative aspect-video min-[900px]:max-lg:aspect-auto min-[900px]:max-lg:h-full w-full rounded-xl sm:max-lg:rounded-2xl overflow-hidden bg-black shadow-inner flex items-center justify-center">
                     <video
                       src="/walkthrough.mp4"
                       controls
@@ -840,16 +840,16 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col max-[899px]:gap-5 min-[900px]:max-lg:flex-row min-[900px]:max-lg:items-stretch lg:flex-row lg:items-stretch justify-between gap-6">
             {/* Left Column on Desktop; unwraps via contents on Mobile & Tablet so Title/Badges (1st), Video (2nd), and Step Nav (3rd) stack cleanly */}
             <div className="flex-1 min-w-0 flex flex-col justify-between max-[899px]:contents">
-              <div className="text-left max-[899px]:text-center max-[899px]:order-1">
-                <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[#2d1c10] max-[899px]:text-[length:clamp(19.5px,5.35vw,40px)] max-[899px]:tracking-[-0.03em] max-[899px]:leading-tight min-[900px]:max-lg:text-[24px] max-lg:whitespace-nowrap">
-                  <span>Nextcloud AIO Getting Started Guide</span>
+              <div className="w-full text-left max-sm:text-center max-[899px]:order-1">
+                <h1 className="w-full text-center text-2xl lg:text-3xl font-bold tracking-tight text-[#2d1c10] max-[899px]:text-[length:clamp(19.5px,5.2vw,42px)] max-[899px]:tracking-[-0.03em] max-[899px]:leading-tight min-[900px]:max-lg:text-[25px] max-lg:whitespace-nowrap">
+                  <span className="block w-full text-center">Nextcloud AIO Getting Started Guide</span>
                 </h1>
-                <p className="text-xs max-[899px]:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 max-[899px]:max-w-xl max-[899px]:mx-auto leading-relaxed text-justify">
+                <p className="w-full max-w-none text-xs max-[899px]:text-sm max-sm:text-xs text-[#6b4c35] mt-2.5 leading-relaxed text-justify">
                   Enterprise personal cloud setup: Full <strong>Google Photos & Drive replacement</strong> via <strong>Docker AIO</strong> + <strong>Tailscale Serve HTTPS</strong>. Delivers native automatic background camera backup, web file portal, AI photo album indexing (Memories), automated 3-2-1 BorgBackup snapshots, and local drive storage on <code className="text-amber-800 font-semibold font-mono bg-amber-100/60 px-1 py-0.5 rounded">D:\PersonalCloud</code> with 0 open router ports and zero domain subscription costs.
                 </p>
 
-                {/* Best Points Feature Highlights (Side-by-Side 2-Column Grid) */}
-                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-fit max-[899px]:mx-auto min-[900px]:max-lg:mx-0 lg:mx-0 text-left">
+                {/* Best Points Feature Highlights (Full-Width 2-Column Grid) */}
+                <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1.5 pt-3 w-full text-left">
                   <span className="inline-flex items-start gap-2 text-[11px] sm:text-xs font-medium text-[#4a2e1b] leading-snug">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-[5px]" />
                     <span>Google Photos & Drive Clone</span>
@@ -916,13 +916,13 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             </div>
 
             {/* Right Column on Desktop; 2nd (Directly Below Description Block) on Mobile & Tablet */}
-            <div className="max-[899px]:order-2 w-full sm:max-[899px]:w-[380px] md:max-[899px]:w-[420px] min-[900px]:max-lg:w-[340px] min-[900px]:max-lg:self-start lg:w-[420px] xl:w-[460px] max-w-[560px] shrink-0 self-center lg:self-start">
-              <div className="relative w-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 sm:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
+            <div className="max-[899px]:order-2 w-full min-[900px]:max-lg:w-[340px] min-[900px]:max-lg:self-stretch lg:w-[420px] xl:w-[460px] lg:max-w-[560px] shrink-0 self-stretch lg:self-start">
+              <div className="relative w-full min-[900px]:max-lg:h-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 sm:max-lg:p-0 lg:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
                 {!isPlayingWalkthrough ? (
                   <button
                     type="button"
                     onClick={() => setIsPlayingWalkthrough(true)}
-                    className="group relative aspect-video w-full rounded-xl overflow-hidden bg-black flex flex-col items-center justify-center select-none cursor-pointer focus:outline-none"
+                    className="group relative aspect-video min-[900px]:max-lg:aspect-auto min-[900px]:max-lg:h-full w-full rounded-xl sm:max-lg:rounded-2xl overflow-hidden bg-black flex flex-col items-center justify-center select-none cursor-pointer focus:outline-none"
                     aria-label="Play Nextcloud AIO Walkthrough Video"
                   >
                     {/* Background Preview Video (First Frame preview) */}
@@ -943,7 +943,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                     </div>
                   </button>
                 ) : (
-                  <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black shadow-inner flex items-center justify-center">
+                  <div className="relative aspect-video min-[900px]:max-lg:aspect-auto min-[900px]:max-lg:h-full w-full rounded-xl sm:max-lg:rounded-2xl overflow-hidden bg-black shadow-inner flex items-center justify-center">
                     <video
                       src="/nextcloud_walkthrough.mp4"
                       controls

@@ -6,7 +6,8 @@ import {
   FolderSync,
   Sparkles,
   ArrowRight,
-  Shield
+  Shield,
+  Lock
 } from 'lucide-react';
 
 interface ArchitectureViewProps {
@@ -20,12 +21,12 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
       {/* Hero Showcase with Engineering Asset */}
       <div className="flex flex-col min-[900px]:max-lg:flex-row min-[900px]:max-lg:items-stretch lg:flex-row lg:items-stretch justify-between gap-8 max-[899px]:gap-6 w-full pt-0 max-[899px]:pt-2">
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full space-y-4 max-[899px]:space-y-5">
-          <div className="text-left max-[899px]:text-center">
+          <div className="w-full text-left max-[899px]:text-center">
             <h1 className="text-[28px] sm:max-[899px]:text-4xl min-[900px]:max-lg:text-[21px] min-[900px]:max-lg:leading-tight min-[900px]:max-lg:whitespace-nowrap lg:text-[29px] xl:text-[36px] 2xl:text-[40px] font-bold tracking-tight text-white leading-[1.15] lg:leading-tight lg:whitespace-nowrap">
               Self-Hosted Private Cloud & Direct Storage Stack
             </h1>
 
-            <p className="mt-3.5 sm:mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto min-[900px]:max-lg:mx-0 min-[900px]:max-lg:max-w-none lg:mx-0 lg:max-w-none text-justify">
+            <p className="w-full max-w-none mt-3.5 sm:mt-4 text-sm sm:text-base text-slate-300 leading-relaxed text-justify">
               Transform your home PC or laptop into an enterprise-grade private cloud server accessible worldwide over 5G. 
               Bypass fragile dynamic DNS, avoid risky router port forwarding, and preserve complete data ownership on your local hard drives.
             </p>
@@ -67,8 +68,8 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
         </div>
 
         {/* Hero Visual Showcase Graphic with zero-broken-image fallback */}
-        <div className="w-full sm:max-[899px]:w-[440px] md:max-[899px]:w-[500px] min-[900px]:max-lg:w-[360px] min-[900px]:max-lg:items-end min-[900px]:max-lg:self-stretch lg:w-[460px] xl:w-[500px] shrink-0 relative group min-w-0 flex flex-col justify-end items-center lg:items-end self-center lg:self-stretch">
-          <div className="relative rounded-2xl max-[899px]:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/9] w-full transition-all duration-300">
+        <div className="w-full min-[900px]:max-lg:w-[360px] min-[900px]:max-lg:items-end min-[900px]:max-lg:self-stretch lg:w-[460px] xl:w-[500px] shrink-0 relative group min-w-0 flex flex-col justify-end items-center lg:items-end self-stretch">
+          <div className="relative rounded-2xl max-[899px]:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/9] min-[900px]:max-lg:aspect-auto min-[900px]:max-lg:h-full w-full transition-all duration-300">
             <img
               src={serverMeshNodeImg}
               alt="VaultGuide mesh server node illustration"
@@ -85,41 +86,57 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
             />
             {/* Subtle Gradient Scrim */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none" />
-
-            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-slate-300">
-              <span className="font-mono text-cyan-300 font-semibold">100.64.0.0/10 WireGuard Mesh</span>
-              <span className="font-mono text-slate-400">Zero Open Ports</span>
-            </div>
           </div>
         </div>
       </div>
 
       {/* Network Architecture & Security Model */}
-      <section className="p-6 max-[899px]:p-4 sm:max-[899px]:p-5 bg-[#f5ece1]/50 rounded-xl max-[899px]:rounded-2xl border border-[#dfcebd] space-y-6 max-[899px]:space-y-5 shadow-xs">
-        <div className="border-b border-[#ebdcc9] pb-4 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300/80 text-amber-800 flex items-center justify-center shrink-0 min-[900px]:hidden mx-auto sm:mx-0">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div className="text-left max-sm:text-center">
-            <h2 className="text-lg font-bold text-[#2d1c10]">Network Architecture & Security Model</h2>
-            <p className="text-xs text-[#6b4c35] mt-0.5">
-              Simulate how traffic flows from your mobile device through the encrypted WireGuard mesh vs direct exposure.
-            </p>
+      <section className="space-y-5 sm:space-y-6">
+        <div className="border-b border-[#e8d8c5] pb-4 flex flex-col sm:flex-row sm:items-center gap-3.5">
+          <div className="flex flex-col sm:flex-row items-center sm:items-center gap-3.5 text-center sm:text-left">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-amber-50/90 border border-amber-300/75 text-amber-800 flex items-center justify-center shrink-0 shadow-2xs">
+              <Shield className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#2d1c10]">
+                Network Architecture & Security Model
+              </h2>
+              <p className="text-xs sm:text-[13px] text-[#6b4c35] mt-0.5 leading-relaxed">
+                Simulate how traffic flows from your mobile device through the encrypted WireGuard mesh vs direct exposure.
+              </p>
+            </div>
           </div>
         </div>
 
         {/* The interactive component selector: the six-node pipeline bar & detail panel */}
         <TopologyInspector />
 
-        {/* Real-time Architecture Pathway Ribbon */}
-        <div className="p-3.5 rounded-xl max-lg:rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-all bg-emerald-50/70 border-emerald-300/80 text-emerald-950">
-          <div className="flex items-start sm:items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0 mt-1 sm:mt-0" />
-            <span className="font-mono font-bold uppercase text-[11px] tracking-wide shrink-0">
-              Active Route:
+        {/* Visual Encrypted Architecture Pathway */}
+        <div className="px-4 py-3.5 rounded-2xl border border-[#e3d3c0] bg-gradient-to-r from-[#faf4ec] via-[#fffaf4] to-[#f6ede1] flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="w-6 h-6 rounded-lg bg-emerald-100/90 border border-emerald-300/70 text-emerald-800 flex items-center justify-center shrink-0">
+              <Lock className="w-3.5 h-3.5" />
+            </div>
+            <span className="font-mono font-bold uppercase text-[11px] tracking-wider text-emerald-950">
+              Active Route
             </span>
-            <span className="font-mono text-[11px] break-all sm:break-normal">
-              Phone (5G) ──► WireGuard Tunnel (100.64.0.0/10) ──► Laptop Host (Port 22/8080 Private) ──► D:\PersonalCloud
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] text-[#2d1c10]">
+            <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-[#e5d6c3] font-semibold">
+              Phone (5G)
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-amber-700/75 shrink-0" />
+            <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-[#e5d6c3] font-semibold">
+              WireGuard (100.64.0.0/10)
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-amber-700/75 shrink-0" />
+            <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-[#e5d6c3] font-semibold">
+              Laptop Host (22 / 8080)
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-amber-700/75 shrink-0" />
+            <span className="px-2.5 py-1 rounded-lg bg-amber-50/90 border border-amber-300/70 text-amber-950 font-bold">
+              D:\PersonalCloud
             </span>
           </div>
         </div>

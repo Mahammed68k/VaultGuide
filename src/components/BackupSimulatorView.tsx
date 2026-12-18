@@ -158,11 +158,11 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
     <div className="space-y-10 text-[#2d1c10]">
       {/* Header */}
       <section className="w-full space-y-2 border-b border-[#dfcebd] pb-4 text-center min-[900px]:max-lg:text-left lg:text-left">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
+        <h1 className="w-full text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
           3-2-1 Automated Backup Strategy &amp; Recovery Playbook
         </h1>
 
-        <p className="text-sm text-[#6b4c35] w-full max-w-2xl mx-auto min-[900px]:max-lg:mx-0 min-[900px]:max-lg:max-w-none lg:mx-0 lg:max-w-none leading-relaxed text-justify">
+        <p className="w-full max-w-none text-sm text-[#6b4c35] leading-relaxed text-justify">
           Hosting on local hardware carries physical risks (drive wear, hardware failure). By combining Nextcloud AIO&apos;s transactional BorgBackup engine with automated Rclone cloud object sync, you ensure complete resilience against data loss.
         </p>
       </section>

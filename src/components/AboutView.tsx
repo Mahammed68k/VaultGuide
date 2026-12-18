@@ -148,7 +148,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectOnboarding('sftp')}
-                className="w-full inline-flex items-center justify-between px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-between px-3.5 py-2 rounded-lg bg-transparent hover:bg-[#f5ece1]/60 border border-[#dfcebd] text-[#2d1c10] text-xs font-bold transition-colors cursor-pointer"
               >
                 <span>Open Direct SFTP Guide</span>
                 <ArrowRight className="w-3.5 h-3.5" />
