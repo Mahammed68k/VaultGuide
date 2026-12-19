@@ -89,12 +89,12 @@ const nodes = [
 ];
 
 const ACTIVE_CAPSULE_POSITIONS = [
-  'translate-x-0 translate-y-0 sm:translate-x-0 sm:translate-y-0 md:translate-x-0 md:translate-y-0',
-  'translate-x-full translate-y-0 sm:translate-x-full sm:translate-y-0 md:translate-x-full md:translate-y-0',
-  'translate-x-0 translate-y-full sm:translate-x-[200%] sm:translate-y-0 md:translate-x-[200%] md:translate-y-0',
-  'translate-x-full translate-y-full sm:translate-x-0 sm:translate-y-full md:translate-x-[300%] md:translate-y-0',
-  'translate-x-0 translate-y-[200%] sm:translate-x-full sm:translate-y-full md:translate-x-[400%] md:translate-y-0',
-  'translate-x-full translate-y-[200%] sm:translate-x-[200%] sm:translate-y-full md:translate-x-[500%] md:translate-y-0'
+  'translate-x-0 translate-y-0 min-[520px]:translate-x-0 min-[520px]:translate-y-0 lg:translate-x-0 lg:translate-y-0',
+  'translate-x-full translate-y-0 min-[520px]:translate-x-full min-[520px]:translate-y-0 lg:translate-x-full lg:translate-y-0',
+  'translate-x-0 translate-y-full min-[520px]:translate-x-[200%] min-[520px]:translate-y-0 lg:translate-x-[200%] lg:translate-y-0',
+  'translate-x-full translate-y-full min-[520px]:translate-x-0 min-[520px]:translate-y-full lg:translate-x-[300%] lg:translate-y-0',
+  'translate-x-0 translate-y-[200%] min-[520px]:translate-x-full min-[520px]:translate-y-full lg:translate-x-[400%] lg:translate-y-0',
+  'translate-x-full translate-y-[200%] min-[520px]:translate-x-[200%] min-[520px]:translate-y-full lg:translate-x-[500%] lg:translate-y-0'
 ] as const;
 
 export const TopologyInspector: React.FC = () => {
@@ -140,7 +140,7 @@ export const TopologyInspector: React.FC = () => {
     if (rect.width <= 0 || rect.height <= 0) return selectedIndex;
 
     const width = window.innerWidth;
-    const cols = width >= 768 ? 6 : width >= 640 ? 3 : 2;
+    const cols = width >= 1024 ? 6 : width >= 520 ? 3 : 2;
     const rows = Math.ceil(nodes.length / cols);
 
     const relX = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
@@ -231,11 +231,11 @@ export const TopologyInspector: React.FC = () => {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Liquid-Glass Sliding Capsule Pipeline Nav Bar (MobileBottomNav Pattern) */}
-      <div className="relative rounded-[18px] md:rounded-full p-0 liquid-glass-lens-surface bg-gradient-to-b from-[#fffaf4]/75 via-[#fcf8f3]/55 to-[#f5ece1]/68 border border-white/95 ring-1 ring-[#dfcebd]/75 shadow-[0_10px_28px_rgba(45,28,16,0.09),0_2px_8px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.96),inset_0_-1.5px_2px_rgba(180,83,9,0.06)] transition-all duration-300">
+      <div className="relative rounded-[18px] lg:rounded-full p-0 liquid-glass-lens-surface bg-gradient-to-b from-[#fffaf4]/75 via-[#fcf8f3]/55 to-[#f5ece1]/68 border border-white/95 ring-1 ring-[#dfcebd]/75 shadow-[0_10px_28px_rgba(45,28,16,0.09),0_2px_8px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.96),inset_0_-1.5px_2px_rgba(180,83,9,0.06)] transition-all duration-300">
         {/* Layer 1: Optical Specular Highlights */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[18px] md:rounded-full overflow-hidden"
+          className="pointer-events-none absolute inset-0 rounded-[18px] lg:rounded-full overflow-hidden"
         >
           <span className="block absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
           <span className="block absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
@@ -248,17 +248,17 @@ export const TopologyInspector: React.FC = () => {
           onPointerMove={handleTrackPointerMove}
           onPointerUp={handleTrackPointerEnd}
           onPointerCancel={handleTrackPointerEnd}
-          className={`relative grid grid-cols-2 sm:max-md:grid-cols-3 md:grid-cols-6 items-stretch rounded-[18px] md:rounded-full overflow-hidden touch-pan-y select-none ${
+          className={`relative grid grid-cols-2 min-[520px]:max-lg:grid-cols-3 lg:grid-cols-6 items-stretch rounded-[18px] lg:rounded-full overflow-hidden touch-pan-y select-none ${
             isDragging ? 'cursor-grabbing' : ''
           }`}
         >
           {/* Dynamic Sliding Liquid-Glass Active Lens Capsule */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-0 w-1/2 h-1/3 sm:max-md:w-1/3 sm:max-md:h-1/2 md:w-1/6 md:h-full p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ACTIVE_CAPSULE_POSITIONS[selectedIndex]}`}
+            className={`pointer-events-none absolute top-0 left-0 w-1/2 h-1/3 min-[520px]:max-lg:w-1/3 min-[520px]:max-lg:h-1/2 lg:w-1/6 lg:h-full p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ACTIVE_CAPSULE_POSITIONS[selectedIndex]}`}
           >
             <div
-              className={`relative w-full h-full rounded-[18px] md:rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
+              className={`relative w-full h-full rounded-[18px] lg:rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
                 isDragging || isMorphing || pressedIndex === selectedIndex ? 'scale-[1.035]' : 'scale-100'
               } bg-gradient-to-b from-white/95 via-amber-100/42 to-white/75 border border-amber-400/55 shadow-[0_6px_18px_rgba(180,83,9,0.16),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(180,83,9,0.12)]`}
             >
@@ -266,7 +266,7 @@ export const TopologyInspector: React.FC = () => {
               <span className="pointer-events-none absolute inset-x-2 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
               {/* Internal Touch Illumination Core */}
               <span
-                className={`pointer-events-none absolute inset-0 rounded-[18px] md:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.95)_0%,rgba(254,243,199,0.45)_45%,transparent_75%)] ${
+                className={`pointer-events-none absolute inset-0 rounded-[18px] lg:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.95)_0%,rgba(254,243,199,0.45)_45%,transparent_75%)] ${
                   isDragging || pressedIndex === selectedIndex ? 'opacity-95' : 'opacity-30'
                 }`}
               />
@@ -288,7 +288,7 @@ export const TopologyInspector: React.FC = () => {
                   setSelectedNode(node.id);
                 }}
                 aria-current={isSelected ? 'step' : undefined}
-                className={`relative z-10 w-full h-full group flex items-center gap-2.5 md:max-[899.98px]:gap-1.5 min-[900px]:max-lg:gap-2 px-3.5 md:max-[899.98px]:px-2 min-[900px]:max-lg:px-2.5 py-2.5 rounded-[18px] md:rounded-full bg-transparent border border-transparent shadow-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+                className={`relative z-10 w-full h-full group flex items-center gap-2.5 lg:gap-2 px-3 sm:px-3.5 lg:px-3 py-2.5 rounded-[18px] lg:rounded-full bg-transparent border border-transparent shadow-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
                   isDragging ? 'cursor-grabbing' : 'cursor-grab active:cursor-grabbing'
                 } ${isPressed && !isDragging ? 'scale-[0.95]' : 'scale-100'}`}
               >
@@ -296,29 +296,29 @@ export const TopologyInspector: React.FC = () => {
                 {!isSelected && (
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 rounded-[18px] md:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.85)_0%,rgba(254,243,199,0.35)_50%,transparent_75%)] ${
+                    className={`pointer-events-none absolute inset-0 rounded-[18px] lg:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.85)_0%,rgba(254,243,199,0.35)_50%,transparent_75%)] ${
                       isPressed ? 'opacity-90' : 'opacity-0 group-hover:opacity-45'
                     }`}
                   />
                 )}
 
                 <div
-                  className={`relative z-10 p-2 md:max-[899.98px]:p-1 min-[900px]:max-lg:p-1.5 rounded-lg md:rounded-full shrink-0 transition-all duration-200 ${
+                  className={`relative z-10 p-2 rounded-lg lg:rounded-full shrink-0 transition-all duration-200 ${
                     isSelected
                       ? 'bg-amber-600 text-[#fffaf4] shadow-xs scale-105'
                       : 'bg-amber-100/85 text-amber-800 group-hover:bg-amber-200/80 group-hover:scale-105'
                   }`}
                 >
-                  <NodeIcon className="w-4 h-4 md:max-lg:w-3.5 md:max-lg:h-3.5" />
+                  <NodeIcon className="w-4 h-4" />
                 </div>
                 <div className="relative z-10 min-w-0 flex-1">
-                  <div className={`flex items-center gap-1 text-xs md:max-[899.98px]:text-[10px] min-[900px]:max-lg:text-[11px] leading-tight transition-colors ${isSelected ? 'font-bold text-[#2d1c10]' : 'font-semibold text-[#4a3220] group-hover:text-[#2d1c10]'}`}>
+                  <div className={`flex items-center gap-1 text-xs leading-tight transition-colors ${isSelected ? 'font-bold text-[#2d1c10]' : 'font-semibold text-[#4a3220] group-hover:text-[#2d1c10]'}`}>
                     <span className={`font-mono text-[9px] max-lg:hidden ${isSelected ? 'text-amber-700' : 'text-[#8c6b51]'}`}>
                       {idx + 1}.
                     </span>
                     <span className="truncate">{node.label}</span>
                   </div>
-                  <div className={`text-[10px] md:max-[899.98px]:text-[8.5px] min-[900px]:max-lg:text-[9.5px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-amber-800 font-medium' : 'text-[#8c6b51]'}`}>
+                  <div className={`text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-amber-800 font-medium' : 'text-[#8c6b51]'}`}>
                     {node.sub}
                   </div>
                 </div>
@@ -335,8 +335,8 @@ export const TopologyInspector: React.FC = () => {
           style={{ animation: 'fade-node-in 0.25s ease-out' }}
           className="space-y-5"
         >
-          <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4 w-full">
-            <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0 w-full">
+          <div className="flex flex-row items-start justify-between gap-3 sm:gap-4 w-full">
+            <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
               <div className="p-2.5 bg-amber-100/80 rounded-xl text-amber-800 shrink-0">
                 <ActiveIcon className="w-5 h-5" />
               </div>
@@ -352,7 +352,7 @@ export const TopologyInspector: React.FC = () => {
           </div>
 
           {/* Technical Specs Cards */}
-          <div className="grid grid-cols-1 sm:max-md:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 text-xs">
+          <div className="grid grid-cols-1 min-[480px]:max-lg:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 text-xs">
             {Object.entries(activeNode.details)
               .filter(([k]) => k !== 'title' && k !== 'description')
               .map(([key, val], idx) => (
