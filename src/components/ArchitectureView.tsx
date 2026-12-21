@@ -18,21 +18,21 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Hero Showcase with Engineering Asset */}
-      <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-8 max-lg:gap-6 w-full pt-0 max-lg:pt-2">
+      <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-8 max-lg:gap-6 lg:gap-6 xl:gap-8 w-full pt-0 max-lg:pt-2">
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full space-y-4 max-lg:space-y-5">
           <div className="w-full text-center lg:text-left">
-            <h1 className="text-[28px] min-[520px]:max-lg:text-4xl lg:text-[29px] xl:text-[36px] 2xl:text-[40px] font-bold tracking-tight text-white leading-[1.15] lg:leading-tight lg:whitespace-nowrap">
+            <h1 className="text-[28px] min-[520px]:max-lg:text-4xl lg:text-[21.5px] xl:text-[34px] 2xl:text-[40px] font-bold tracking-tight text-white leading-[1.15] lg:leading-tight lg:whitespace-nowrap">
               Self-Hosted Private Cloud & Direct Storage Stack
             </h1>
 
-            <p className="w-full max-w-none mt-3.5 sm:mt-4 text-sm sm:text-base text-slate-300 leading-relaxed text-justify">
+            <p className="w-full max-w-none mt-3.5 sm:mt-4 text-sm sm:text-base lg:text-[13px] xl:text-base text-slate-300 leading-relaxed text-justify">
               Transform your home PC or laptop into an enterprise-grade private cloud server accessible worldwide over 5G. 
               Bypass fragile dynamic DNS, avoid risky router port forwarding, and preserve complete data ownership on your local hard drives.
             </p>
           </div>
 
-          {/* Desktop CTA Buttons (1024px+ Desktop) */}
-          <div className="hidden lg:flex flex-col items-stretch w-full max-w-md gap-2.5 pt-2 pb-0 mb-0">
+          {/* Desktop CTA Buttons (960px+ & Mobile Desktop Site) */}
+          <div className="hidden lg:flex flex-col items-stretch w-full lg:max-w-sm xl:max-w-md gap-2.5 pt-2 pb-0 mb-0">
             <button
               onClick={() => onSelectOnboarding ? onSelectOnboarding('sftp') : onSelectTab('onboarding')}
               className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-md transition-all cursor-pointer shadow-xs group"
@@ -67,8 +67,8 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
         </div>
 
         {/* Hero Visual Showcase Graphic with zero-broken-image fallback */}
-        <div className="w-full lg:w-[460px] xl:w-[500px] shrink-0 relative group min-w-0 flex flex-col justify-end items-center lg:items-end self-stretch">
-          <div className="relative rounded-2xl max-lg:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/9] w-full transition-all duration-300">
+        <div className="w-full lg:w-[350px] xl:w-[460px] 2xl:w-[500px] shrink-0 relative group min-w-0 flex flex-col justify-start items-center lg:items-end self-stretch">
+          <div className="relative rounded-2xl max-lg:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/9] lg:aspect-auto lg:h-full w-full transition-all duration-300">
             <img
               src={serverMeshNodeImg}
               alt="VaultGuide mesh server node illustration"
@@ -90,25 +90,27 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
       </div>
 
       {/* Network Architecture & Security Model */}
-      <section className="space-y-5 sm:space-y-6">
-        <div className="border-b border-[#e8d8c5] pb-4 w-full">
-          <div className="w-full flex flex-wrap items-center justify-start gap-x-2.5 gap-y-1.5 min-[520px]:flex-nowrap min-[520px]:gap-3.5 text-left">
-            <div className="w-8 h-8 min-[520px]:w-11 min-[520px]:h-11 rounded-lg min-[520px]:rounded-xl bg-gradient-to-br from-amber-100 to-amber-50/90 border border-amber-300/75 text-amber-800 flex items-center justify-center shrink-0 shadow-2xs">
-              <Shield className="w-4 h-4 min-[520px]:w-5 min-[520px]:h-5" />
+      <section>
+        {/* Combined header + six-node pipeline bar card & detail panel */}
+        <TopologyInspector
+          header={
+            <div className="w-full">
+              <div className="w-full flex flex-wrap items-center justify-start gap-x-2.5 gap-y-1.5 min-[520px]:flex-nowrap min-[520px]:gap-3.5 text-left">
+                <div className="w-8 h-8 min-[520px]:w-11 min-[520px]:h-11 rounded-lg min-[520px]:rounded-xl bg-gradient-to-br from-amber-100 to-amber-50/90 border border-amber-300/75 text-amber-800 flex items-center justify-center shrink-0 shadow-2xs">
+                  <Shield className="w-4 h-4 min-[520px]:w-5 min-[520px]:h-5" />
+                </div>
+                <div className="max-[519px]:contents min-[520px]:flex-1 min-[520px]:min-w-0">
+                  <h2 className="flex-1 min-w-0 text-lg min-[520px]:text-2xl font-bold tracking-tight text-[#2d1c10] leading-snug">
+                    Network Architecture & Security Model
+                  </h2>
+                  <p className="max-[519px]:basis-full w-full text-xs min-[520px]:text-[13px] text-[#6b4c35] min-[520px]:mt-0.5 leading-relaxed text-justify">
+                    Simulate how traffic flows from your mobile device through the encrypted WireGuard mesh vs direct exposure.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="max-[519px]:contents min-[520px]:flex-1 min-[520px]:min-w-0">
-              <h2 className="flex-1 min-w-0 text-lg min-[520px]:text-2xl font-bold tracking-tight text-[#2d1c10] leading-snug">
-                Network Architecture & Security Model
-              </h2>
-              <p className="max-[519px]:basis-full w-full text-xs min-[520px]:text-[13px] text-[#6b4c35] min-[520px]:mt-0.5 leading-relaxed">
-                Simulate how traffic flows from your mobile device through the encrypted WireGuard mesh vs direct exposure.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* The interactive component selector: the six-node pipeline bar & detail panel */}
-        <TopologyInspector />
+          }
+        />
       </section>
     </div>
   );

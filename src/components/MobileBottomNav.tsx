@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Home, Terminal, Cloud, ShieldCheck, Info } from 'lucide-react';
+import { Home, Server, Cloud, ShieldCheck, Info } from 'lucide-react';
 import { ActiveTab } from '../types';
 
 interface MobileBottomNavProps {
@@ -65,7 +65,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     {
       id: 'sftp',
       label: 'SFTP',
-      icon: Terminal,
+      icon: Server,
       isActive: !isTermsOpen && activeTab === 'onboarding' && onboardingEngine === 'sftp',
       onClick: () => onSelectOnboarding('sftp')
     },

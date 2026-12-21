@@ -124,6 +124,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '01:00',
       title: 'Install Tailscale & FileZilla Server',
       shortTitle: 'Install Software',
+      mobileLabel: 'Install',
       subtitle: 'WireGuard encrypted mesh + lightweight native server daemon'
     },
     {
@@ -131,6 +132,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '02:00',
       title: 'Configure User & Storage Mount',
       shortTitle: 'User & Storage',
+      mobileLabel: 'Storage',
       subtitle: 'Listeners, User credentials, and storage folder mount'
     },
     {
@@ -138,6 +140,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '03:00',
       title: 'Firewall Port 22 & 24/7 Power Plan',
       shortTitle: 'Firewall & Power',
+      mobileLabel: 'Firewall',
       subtitle: 'Allow TCP Port 22 and prevent laptop from sleeping on AC'
     },
     {
@@ -145,6 +148,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '04:00',
       title: 'Connect Mobile Phone (5G)',
       shortTitle: 'Mobile Client 5G',
+      mobileLabel: 'Mobile',
       subtitle: 'CX File Explorer remote streaming & access'
     },
     {
@@ -152,6 +156,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '00:00',
       title: 'Controls',
       shortTitle: 'Controls',
+      mobileLabel: 'Controls',
       subtitle: 'Shutdown code, Retrieve code & Permanent delete code'
     }
   ];
@@ -163,6 +168,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '01:00',
       title: 'Verify Docker Desktop + WSL2 & Tailscale',
       shortTitle: 'WSL2 & Tailscale',
+      mobileLabel: 'WSL2',
       subtitle: 'Virtualization prerequisites & encrypted WireGuard mesh'
     },
     {
@@ -170,6 +176,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '02:00',
       title: 'Deploy Nextcloud AIO Mastercontainer',
       shortTitle: 'Deploy Docker AIO',
+      mobileLabel: 'Docker',
       subtitle: 'Single docker command to launch all-in-one container manager'
     },
     {
@@ -177,6 +184,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '03:00',
       title: 'Master Passphrase & Mount D:\\PersonalCloud',
       shortTitle: 'Passphrase & Disk',
+      mobileLabel: 'Disk',
       subtitle: 'Save disaster recovery key and bind native hard drive partition'
     },
     {
@@ -184,6 +192,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '04:00',
       title: 'Tailscale Serve HTTPS & 24/7 Power Plan',
       shortTitle: 'HTTPS & Power',
+      mobileLabel: 'HTTPS',
       subtitle: 'Private TLS domain without certbot + prevent host sleeping'
     },
     {
@@ -191,6 +200,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       timeEst: '05:00',
       title: 'Connect Mobile App (5G)',
       shortTitle: 'Mobile App 5G',
+      mobileLabel: 'Mobile',
       subtitle: 'Nextcloud Mobile App automated background photo backup'
     }
   ];
@@ -198,12 +208,12 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
   const currentSteps = engine === 'sftp' ? sftpMinuteSteps : nextcloudMinuteSteps;
   const totalProgress = Math.round((completedMinutes.length / currentSteps.length) * 100);
 
-  const STEP_CAPSULE_POSITIONS = [
-    'w-1/2 h-1/3 translate-x-0 translate-y-0 min-[520px]:w-1/5 min-[520px]:h-full min-[520px]:translate-x-0 min-[520px]:translate-y-0',
-    'w-1/2 h-1/3 translate-x-full translate-y-0 min-[520px]:w-1/5 min-[520px]:h-full min-[520px]:translate-x-full min-[520px]:translate-y-0',
-    'w-1/2 h-1/3 translate-x-0 translate-y-full min-[520px]:w-1/5 min-[520px]:h-full min-[520px]:translate-x-[200%] min-[520px]:translate-y-0',
-    'w-1/2 h-1/3 translate-x-full translate-y-full min-[520px]:w-1/5 min-[520px]:h-full min-[520px]:translate-x-[300%] min-[520px]:translate-y-0',
-    'w-full h-1/3 translate-x-0 translate-y-[200%] min-[520px]:w-1/5 min-[520px]:h-full min-[520px]:translate-x-[400%] min-[520px]:translate-y-0'
+  const TRACKER_CAPSULE_POSITIONS = [
+    'w-1/5 h-full translate-x-0',
+    'w-1/5 h-full translate-x-full',
+    'w-1/5 h-full translate-x-[200%]',
+    'w-1/5 h-full translate-x-[300%]',
+    'w-1/5 h-full translate-x-[400%]'
   ] as const;
 
   const activeStepIndex = stepDragPreviewIndex !== null
@@ -219,13 +229,14 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
   const controlTabs: Array<{
     id: 'shutdown' | 'retrieve' | 'restart' | 'status' | 'delete';
     label: string;
+    mobileLabel: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { id: 'shutdown', label: 'Shutdown code', icon: PowerOff },
-    { id: 'retrieve', label: 'Retrieve code', icon: RotateCcw },
-    { id: 'restart', label: 'Restart code', icon: RefreshCw },
-    { id: 'status', label: 'Status code', icon: Activity },
-    { id: 'delete', label: 'Permanent delete', icon: Trash2 }
+    { id: 'shutdown', label: 'Shutdown code', mobileLabel: 'Shutdown', icon: PowerOff },
+    { id: 'retrieve', label: 'Retrieve code', mobileLabel: 'Retrieve', icon: RotateCcw },
+    { id: 'restart', label: 'Restart code', mobileLabel: 'Restart', icon: RefreshCw },
+    { id: 'status', label: 'Status code', mobileLabel: 'Status', icon: Activity },
+    { id: 'delete', label: 'Permanent delete', mobileLabel: 'Delete', icon: Trash2 }
   ];
 
   const rawControlIndex = Math.max(0, controlTabs.findIndex((tab) => tab.id === controlProcessTab));
@@ -237,26 +248,18 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
     return () => window.clearTimeout(timer);
   }, [activeControlIndex]);
 
-  const getControlIndexFromPointer = (clientX: number, clientY: number): number => {
+  const getControlIndexFromPointer = (clientX: number): number => {
     const track = controlTrackRef.current;
     if (!track) return activeControlIndex;
     const rect = track.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return activeControlIndex;
+    if (rect.width <= 0) return activeControlIndex;
     const relX = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
-    const relY = Math.min(0.9999, Math.max(0, (clientY - rect.top) / rect.height));
-    const isSingleRow = typeof window !== 'undefined' && window.innerWidth >= 520;
-    if (isSingleRow) {
-      return Math.min(controlTabs.length - 1, Math.max(0, Math.floor(relX * controlTabs.length)));
-    }
-    const row = Math.min(2, Math.floor(relY * 3));
-    if (row === 2) return 4;
-    const col = Math.min(1, Math.floor(relX * 2));
-    return row * 2 + col;
+    return Math.min(controlTabs.length - 1, Math.max(0, Math.floor(relX * controlTabs.length)));
   };
 
   const handleControlTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    const startIdx = getControlIndexFromPointer(e.clientX, e.clientY);
+    const startIdx = getControlIndexFromPointer(e.clientX);
     controlDragStartRef.current = { x: e.clientX, y: e.clientY, index: startIdx };
     controlDidDragRef.current = false;
     setControlPressedIndex(startIdx);
@@ -288,7 +291,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
     }
 
     if (controlDidDragRef.current) {
-      const targetIdx = getControlIndexFromPointer(e.clientX, e.clientY);
+      const targetIdx = getControlIndexFromPointer(e.clientX);
       setControlPressedIndex(targetIdx);
       setControlDragPreviewIndex(targetIdx);
     }
@@ -298,7 +301,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
     const start = controlDragStartRef.current;
     if (start && controlDidDragRef.current) {
       const dx = e.clientX - start.x;
-      let targetIdx = getControlIndexFromPointer(e.clientX, e.clientY);
+      let targetIdx = getControlIndexFromPointer(e.clientX);
       if (targetIdx === start.index && Math.abs(dx) >= 24) {
         const step = dx > 0 ? 1 : -1;
         targetIdx = (start.index + step + controlTabs.length) % controlTabs.length;
@@ -326,21 +329,13 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
     }, 0);
   };
 
-  const getStepIndexFromPointer = (clientX: number, clientY: number): number => {
+  const getStepIndexFromPointer = (clientX: number, _clientY: number): number => {
     const track = stepTrackRef.current;
     if (!track) return activeStepIndex;
     const rect = track.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return activeStepIndex;
+    if (rect.width <= 0) return activeStepIndex;
     const relX = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
-    const relY = Math.min(0.9999, Math.max(0, (clientY - rect.top) / rect.height));
-    const isSingleRow = typeof window !== 'undefined' && window.innerWidth >= 520;
-    if (isSingleRow) {
-      return Math.min(currentSteps.length - 1, Math.max(0, Math.floor(relX * currentSteps.length)));
-    }
-    const row = Math.min(2, Math.floor(relY * 3));
-    if (row === 2) return 4;
-    const col = Math.min(1, Math.floor(relX * 2));
-    return row * 2 + col;
+    return Math.min(currentSteps.length - 1, Math.max(0, Math.floor(relX * currentSteps.length)));
   };
 
   const handleStepTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -418,56 +413,38 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
   const renderStepTrackerNav = () => (
     <nav
       aria-label="Step Tracker"
-      className="relative w-full mt-auto max-lg:mt-0 max-lg:order-3 rounded-[18px] min-[520px]:rounded-full p-0 liquid-glass-lens-surface bg-gradient-to-b from-[#fffaf4]/75 via-[#fcf8f3]/55 to-[#f5ece1]/68 border border-white/95 ring-1 ring-[#dfcebd]/75 shadow-[0_10px_28px_rgba(45,28,16,0.09),0_2px_8px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.96),inset_0_-1.5px_2px_rgba(180,83,9,0.06)] transition-all duration-300"
+      className="relative w-full mt-auto max-lg:mt-0 max-lg:order-3 rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300"
     >
-      {/* Layer 1: Optical Specular Highlights */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full overflow-hidden"
-      >
-        <span className="block absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
-        <span className="block absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-      </div>
-
-      {/* Layer 2: Interactive Lens Buttons & Sliding Liquid-Glass Active Capsule (Tap, Drag & Swipe) */}
+      {/* Layer 2: Interactive Lens Buttons & Sliding Active Capsule (Tap, Drag & Swipe) */}
       <div
         ref={stepTrackRef}
         onPointerDown={handleStepTrackPointerDown}
         onPointerMove={handleStepTrackPointerMove}
         onPointerUp={handleStepTrackPointerEnd}
         onPointerCancel={handleStepTrackPointerEnd}
-        className={`relative rounded-[18px] min-[520px]:rounded-full overflow-hidden touch-pan-y select-none ${
+        className={`relative rounded-full overflow-hidden touch-pan-y select-none ${
           stepIsDragging ? 'cursor-grabbing' : ''
         }`}
       >
-        {/* Dynamic Sliding Liquid-Glass Active Lens Capsule */}
+        {/* Softly Matched Sliding Cream Active Capsule */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute top-0 left-0 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${STEP_CAPSULE_POSITIONS[activeStepIndex]}`}
+          className={`pointer-events-none absolute top-0 left-0 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${TRACKER_CAPSULE_POSITIONS[activeStepIndex]}`}
         >
           <div
-            className={`relative w-full h-full rounded-[18px] min-[520px]:rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
-              stepIsDragging || stepIsMorphing || stepPressedIndex === activeStepIndex ? 'scale-[1.035]' : 'scale-100'
-            } bg-gradient-to-b from-white/95 via-amber-100/42 to-white/75 border border-amber-400/55 shadow-[0_6px_18px_rgba(180,83,9,0.16),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(180,83,9,0.12)]`}
-          >
-            {/* Top Fresnel Convex Arc */}
-            <span className="pointer-events-none absolute inset-x-2 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
-            {/* Internal Touch Illumination Core */}
-            <span
-              className={`pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.95)_0%,rgba(254,243,199,0.45)_45%,transparent_75%)] ${
-                stepIsDragging || stepPressedIndex === activeStepIndex ? 'opacity-95' : 'opacity-30'
-              }`}
-            />
-          </div>
+            className={`relative w-full h-full rounded-full transition-transform duration-200 ${
+              stepIsDragging || stepIsMorphing || stepPressedIndex === activeStepIndex ? 'scale-[0.985]' : 'scale-100'
+            } bg-[#fcf8f3]/95 border border-[#d8c4ad]/90 shadow-[0_1px_4px_rgba(45,28,16,0.08)]`}
+          />
         </div>
 
-        <ol className="relative z-10 grid grid-cols-2 min-[520px]:grid-cols-5 items-stretch">
+        <ol className="relative z-10 grid grid-cols-[repeat(5,minmax(0,1fr))] items-stretch">
           {currentSteps.map((s, idx) => {
             const isDone = completedMinutes.includes(s.minute);
             const isPressed = stepPressedIndex === idx;
             const isVisuallyActive = stepDragPreviewIndex !== null ? stepDragPreviewIndex === idx : activeMinute === s.minute;
             return (
-              <li key={s.minute} className={s.minute === 5 ? 'col-span-2 min-[520px]:col-span-1 h-full' : 'h-full'}>
+              <li key={s.minute} className="h-full min-w-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -476,37 +453,45 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
                     handleMinuteChange(s.minute);
                   }}
                   aria-current={activeMinute === s.minute ? 'step' : undefined}
-                  className={`relative z-10 w-full h-full group flex items-center justify-center min-[520px]:justify-start gap-1.5 min-[520px]:max-lg:gap-1 px-2.5 min-[520px]:max-md:px-1.5 md:max-lg:px-2.5 py-2.5 min-[520px]:py-2 rounded-[18px] min-[520px]:rounded-full bg-transparent border border-transparent shadow-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+                  aria-label={`Step ${s.minute}: ${s.title}`}
+                  className={`relative z-10 w-full h-full min-w-0 group flex flex-col min-[520px]:flex-row items-center justify-center min-[520px]:justify-start min-[520px]:gap-1.5 min-[520px]:max-lg:gap-1 lg:gap-1 xl:gap-1.5 py-2 px-1 min-[520px]:px-2.5 min-[520px]:max-md:px-1.5 md:max-lg:px-2.5 lg:px-1.5 xl:px-2.5 rounded-full bg-transparent border border-transparent shadow-none text-center min-[520px]:text-left focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
                     stepIsDragging ? 'cursor-grabbing' : 'cursor-pointer'
-                  } ${isPressed && !stepIsDragging ? 'scale-[0.95]' : 'scale-100'}`}
+                  } ${isPressed && !stepIsDragging ? 'scale-[0.97]' : 'scale-100'}`}
                   title={`Minute ${s.minute}: ${s.title}`}
                 >
-                  {/* Touch Finger-Glow Bloom for Inactive Tabs */}
                   {!isVisuallyActive && (
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.85)_0%,rgba(254,243,199,0.35)_50%,transparent_75%)] ${
-                        isPressed ? 'opacity-90' : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-45'
+                      className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 bg-[#fcf8f3]/45 ${
+                        isPressed ? 'opacity-100' : 'opacity-0'
                       }`}
                     />
                   )}
 
-                  <span className={`relative z-10 w-4 h-4 min-[520px]:max-md:w-3.5 min-[520px]:max-md:h-3.5 rounded-full flex items-center justify-center text-[10px] min-[520px]:max-md:text-[9px] font-mono shrink-0 transition-all duration-200 ${
+                  <span className={`relative z-10 flex items-center justify-center shrink-0 font-mono text-[15px] leading-none min-[520px]:text-[11px] lg:text-[10px] xl:text-[11px] transition-colors duration-200 ${
                     isDone
-                      ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/40'
+                      ? 'text-emerald-700 font-bold'
                       : isVisuallyActive
-                        ? 'bg-amber-600 text-[#fffaf4] shadow-xs font-bold scale-105'
-                        : 'bg-amber-100/85 text-amber-800 [@media(hover:hover)]:group-hover:bg-amber-200/80'
+                        ? 'text-[#92400e] font-bold'
+                        : 'text-[#7d5f47] font-semibold group-hover:text-[#2d1c10]'
                   }`}>
-                    {isDone ? <Check className="w-2.5 h-2.5" /> : s.minute}
+                    {isDone ? <Check className="w-[18px] h-[18px] min-[520px]:w-3.5 min-[520px]:h-3.5" /> : s.minute}
                   </span>
 
-                  <span className={`relative z-10 text-[11px] min-[520px]:max-md:text-[9.5px] min-[520px]:max-md:tracking-tight md:max-lg:text-[10.5px] truncate transition-colors ${
+                  {/* Compact 1-word label strictly on mobile (<520px) */}
+                  <span className={`relative z-10 min-[520px]:hidden text-[10px] min-[390px]:text-[11px] leading-tight mt-0.5 max-w-full truncate transition-colors ${
                     isVisuallyActive
-                      ? 'font-bold text-[#2d1c10]'
-                      : isDone
-                        ? 'font-medium text-[#4a3220]'
-                        : 'font-medium text-[#6b4c35] [@media(hover:hover)]:group-hover:text-[#2d1c10]'
+                      ? 'font-semibold text-[#2d1c10]'
+                      : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
+                  }`}>
+                    {s.mobileLabel}
+                  </span>
+
+                  {/* Full shortTitle on tablet (520px+) and desktop */}
+                  <span className={`relative z-10 hidden min-[520px]:inline text-[11px] min-[520px]:max-md:text-[9.5px] min-[520px]:max-md:tracking-tight md:max-lg:text-[10.5px] lg:text-[9.5px] lg:tracking-tight xl:text-[11px] xl:tracking-normal truncate transition-colors ${
+                    isVisuallyActive
+                      ? 'font-semibold text-[#2d1c10]'
+                      : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
                   }`}>
                     {s.shortTitle}
                   </span>
@@ -647,7 +632,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
   const renderControlsTab = (stepNum: number) => (
     <div>
-      <div className="flex flex-row items-center justify-between gap-2 min-[520px]:gap-3 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+      <div className="flex flex-row items-center justify-between gap-2 min-[520px]:gap-3 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-5 min-[520px]:mb-6 text-left">
         <div className="min-w-0">
           <h2 className="text-xl max-[519px]:text-[17px] max-[519px]:whitespace-nowrap font-bold text-white text-left">
             {stepNum}. Controls
@@ -659,50 +644,32 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
         </div>
       </div>
 
-      {/* 5 Options Tabs - Liquid-Glass Sliding Capsule Bar (Step Tracker / MobileBottomNav Pattern) */}
-      <div className="relative -mx-2 min-[520px]:-mx-4 lg:-mx-6 my-2.5 rounded-[18px] min-[520px]:rounded-full p-0 liquid-glass-lens-surface bg-gradient-to-b from-[#fffaf4]/75 via-[#fcf8f3]/55 to-[#f5ece1]/68 border border-white/95 ring-1 ring-[#dfcebd]/75 shadow-[0_10px_28px_rgba(45,28,16,0.09),0_2px_8px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.96),inset_0_-1.5px_2px_rgba(180,83,9,0.06)] transition-all duration-300">
-        {/* Layer 1: Optical Specular Highlights */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full overflow-hidden"
-        >
-          <span className="block absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
-          <span className="block absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-        </div>
-
-        {/* Layer 2: Interactive Lens Buttons & Sliding Liquid-Glass Active Capsule (Tap, Drag & Swipe) */}
+      {/* 5 Options Tabs - Softly Matched Sliding Capsule Pill Bar */}
+      <div className="relative -mx-2 min-[520px]:-mx-4 lg:-mx-6 my-2.5 rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
+        {/* Layer 2: Interactive Lens Buttons & Sliding Active Capsule (Tap, Drag & Swipe) */}
         <div
           ref={controlTrackRef}
           onPointerDown={handleControlTrackPointerDown}
           onPointerMove={handleControlTrackPointerMove}
           onPointerUp={handleControlTrackPointerEnd}
           onPointerCancel={handleControlTrackPointerEnd}
-          className={`relative rounded-[18px] min-[520px]:rounded-full overflow-hidden touch-pan-y select-none ${
+          className={`relative rounded-full overflow-hidden touch-pan-y select-none ${
             controlIsDragging ? 'cursor-grabbing' : ''
           }`}
         >
-          {/* Dynamic Sliding Liquid-Glass Active Lens Capsule */}
+          {/* Softly Matched Sliding Cream Active Capsule */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-0 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${STEP_CAPSULE_POSITIONS[activeControlIndex]}`}
+            className={`pointer-events-none absolute top-0 left-0 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${TRACKER_CAPSULE_POSITIONS[activeControlIndex]}`}
           >
             <div
-              className={`relative w-full h-full rounded-[18px] min-[520px]:rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
-                controlIsDragging || controlIsMorphing || controlPressedIndex === activeControlIndex ? 'scale-[1.035]' : 'scale-100'
-              } bg-gradient-to-b from-white/95 via-amber-100/42 to-white/75 border border-amber-400/55 shadow-[0_6px_18px_rgba(180,83,9,0.16),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(180,83,9,0.12)]`}
-            >
-              {/* Top Fresnel Convex Arc */}
-              <span className="pointer-events-none absolute inset-x-2 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
-              {/* Internal Touch Illumination Core */}
-              <span
-                className={`pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.95)_0%,rgba(254,243,199,0.45)_45%,transparent_75%)] ${
-                  controlIsDragging || controlPressedIndex === activeControlIndex ? 'opacity-95' : 'opacity-30'
-                }`}
-              />
-            </div>
+              className={`relative w-full h-full rounded-full transition-transform duration-200 ${
+                controlIsDragging || controlIsMorphing || controlPressedIndex === activeControlIndex ? 'scale-[0.985]' : 'scale-100'
+              } bg-[#fcf8f3]/95 border border-[#d8c4ad]/90 shadow-[0_1px_4px_rgba(45,28,16,0.08)]`}
+            />
           </div>
 
-          <div className="relative z-10 grid grid-cols-[repeat(2,minmax(0,1fr))] auto-rows-fr min-[520px]:grid-cols-[repeat(5,minmax(0,1fr))] items-stretch">
+          <div className="relative z-10 grid grid-cols-[repeat(5,minmax(0,1fr))] auto-rows-fr items-stretch">
             {controlTabs.map((tab, idx) => {
               const Icon = tab.icon;
               const isPressed = controlPressedIndex === idx;
@@ -717,29 +684,46 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                     setControlProcessTab(tab.id);
                   }}
                   aria-current={controlProcessTab === tab.id ? 'true' : undefined}
-                  className={`relative z-10 w-full h-full min-w-0 overflow-hidden group flex flex-row min-[520px]:max-md:flex-col items-center justify-center gap-1.5 min-[520px]:max-md:gap-0.5 md:max-lg:gap-1 px-2 min-[520px]:max-md:px-1 md:max-lg:px-1.5 lg:px-2.5 py-2.5 min-[520px]:py-2 rounded-[18px] min-[520px]:rounded-full bg-transparent border border-transparent shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
-                    tab.id === 'delete' ? 'col-span-2 min-[520px]:col-span-1' : ''
-                  } ${controlIsDragging ? 'cursor-grabbing' : 'cursor-pointer'} ${isPressed && !controlIsDragging ? 'scale-[0.95]' : 'scale-100'}`}
+                  aria-label={tab.label}
+                  className={`relative z-10 w-full h-full min-w-0 overflow-hidden group flex flex-col md:flex-row items-center justify-center md:gap-1 lg:gap-1.5 py-2 px-1 md:px-1.5 lg:px-2.5 rounded-full bg-transparent border border-transparent shadow-none focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+                    controlIsDragging ? 'cursor-grabbing' : 'cursor-pointer'
+                  } ${isPressed && !controlIsDragging ? 'scale-[0.97]' : 'scale-100'}`}
                 >
-                  {/* Touch Finger-Glow Bloom for Inactive Tabs */}
                   {!isVisuallyActive && (
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.85)_0%,rgba(254,243,199,0.35)_50%,transparent_75%)] ${
-                        isPressed ? 'opacity-90' : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-45'
+                      className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 bg-[#fcf8f3]/45 ${
+                        isPressed ? 'opacity-100' : 'opacity-0'
                       }`}
                     />
                   )}
 
-                  <Icon className={`relative z-10 w-3.5 h-3.5 shrink-0 transition-all duration-200 ${
+                  <span
+                    className={`relative z-10 flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      isVisuallyActive
+                        ? 'text-[#92400e]'
+                        : 'text-[#7d5f47] group-hover:text-[#2d1c10]'
+                    }`}
+                  >
+                    <Icon className="w-[18px] h-[18px] min-[520px]:w-3.5 min-[520px]:h-3.5" />
+                  </span>
+
+                  {/* Compact 1-word label strictly on mobile (<520px) */}
+                  <span
+                    className={`relative z-10 min-[520px]:hidden text-[10px] min-[390px]:text-[11px] leading-tight mt-0.5 max-w-full truncate transition-colors ${
+                      isVisuallyActive
+                        ? 'font-semibold text-[#2d1c10]'
+                        : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
+                    }`}
+                  >
+                    {tab.mobileLabel}
+                  </span>
+
+                  {/* Full label on tablet (520px+) and desktop */}
+                  <span className={`relative z-10 hidden min-[520px]:inline max-w-full truncate text-[9.5px] min-[520px]:max-md:tracking-tight min-[520px]:max-md:mt-0.5 md:max-lg:text-[10.5px] md:max-lg:tracking-tight lg:text-xs leading-tight whitespace-nowrap transition-colors ${
                     isVisuallyActive
-                      ? 'text-[#92400e] scale-105'
-                      : 'text-[#6b4c35] [@media(hover:hover)]:group-hover:text-[#2d1c10]'
-                  }`} />
-                  <span className={`relative z-10 max-w-full truncate text-[11px] min-[520px]:max-md:text-[9.5px] min-[520px]:max-md:tracking-tight md:max-lg:text-[10.5px] md:max-lg:tracking-tight lg:text-xs leading-tight whitespace-nowrap transition-colors ${
-                    isVisuallyActive
-                      ? 'font-bold text-[#2d1c10]'
-                      : 'font-medium text-[#6b4c35] [@media(hover:hover)]:group-hover:text-[#2d1c10]'
+                      ? 'font-semibold text-[#2d1c10]'
+                      : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
                   }`}>
                     {tab.label}
                   </span>
@@ -1074,7 +1058,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             {/* Left Column on Desktop; unwraps via contents on Mobile & Tablet so Title/Badges (1st), Video (2nd), and Step Nav (3rd) stack cleanly */}
             <div className="flex-1 min-w-0 flex flex-col justify-between max-lg:contents">
               <div className="w-full text-left max-lg:text-center max-lg:order-1">
-                <h1 className="w-full text-center lg:text-left font-bold tracking-tight text-[#2d1c10] text-[28px] min-[400px]:max-[519px]:text-[31px] leading-[1.15] max-[519px]:whitespace-normal min-[520px]:max-lg:text-[length:clamp(22px,4.5vw,42px)] min-[520px]:max-lg:tracking-[-0.03em] min-[520px]:max-lg:leading-tight min-[520px]:max-lg:whitespace-nowrap lg:text-3xl lg:leading-tight">
+                <h1 className="w-full text-center lg:text-left font-bold tracking-tight text-[#2d1c10] text-[28px] min-[400px]:max-[519px]:text-[31px] leading-[1.15] max-[519px]:whitespace-normal min-[520px]:max-lg:text-[length:clamp(22px,4.5vw,42px)] min-[520px]:max-lg:tracking-[-0.03em] min-[520px]:max-lg:leading-tight min-[520px]:max-lg:whitespace-nowrap lg:text-[26px] xl:text-3xl lg:leading-tight">
                   <span className="block w-full text-center lg:text-left">Direct SFTP Getting Started Guide</span>
                 </h1>
                 <p className="w-full max-w-none text-xs min-[520px]:max-lg:text-sm text-[#6b4c35] mt-2.5 leading-relaxed text-justify">
@@ -1107,7 +1091,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             </div>
 
             {/* Right Column on Desktop; 2nd (Directly Below Description Block) on Mobile & Tablet */}
-            <div className="max-lg:order-2 w-full lg:w-[420px] xl:w-[460px] lg:max-w-[560px] shrink-0 self-stretch lg:self-start">
+            <div className="max-lg:order-2 w-full lg:w-[370px] xl:w-[460px] lg:max-w-[560px] shrink-0 self-stretch lg:self-start">
               <div className="relative w-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 min-[480px]:max-lg:p-0 lg:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
                 {!isPlayingWalkthrough ? (
                   <button
@@ -1165,7 +1149,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             {/* Left Column on Desktop; unwraps via contents on Mobile & Tablet so Title/Badges (1st), Video (2nd), and Step Nav (3rd) stack cleanly */}
             <div className="flex-1 min-w-0 flex flex-col justify-between max-lg:contents">
               <div className="w-full text-left max-lg:text-center max-lg:order-1">
-                <h1 className="w-full text-center lg:text-left font-bold tracking-tight text-[#2d1c10] text-[28px] min-[400px]:max-[519px]:text-[31px] leading-[1.15] max-[519px]:whitespace-normal min-[520px]:max-lg:text-[length:clamp(22px,4.5vw,42px)] min-[520px]:max-lg:tracking-[-0.03em] min-[520px]:max-lg:leading-tight min-[520px]:max-lg:whitespace-nowrap lg:text-3xl lg:leading-tight">
+                <h1 className="w-full text-center lg:text-left font-bold tracking-tight text-[#2d1c10] text-[28px] min-[400px]:max-[519px]:text-[31px] leading-[1.15] max-[519px]:whitespace-normal min-[520px]:max-lg:text-[length:clamp(22px,4.5vw,42px)] min-[520px]:max-lg:tracking-[-0.03em] min-[520px]:max-lg:leading-tight min-[520px]:max-lg:whitespace-nowrap lg:text-[26px] xl:text-3xl lg:leading-tight">
                   <span className="block w-full text-center lg:text-left">Nextcloud AIO Getting Started Guide</span>
                 </h1>
                 <p className="w-full max-w-none text-xs min-[520px]:max-lg:text-sm text-[#6b4c35] mt-2.5 leading-relaxed text-justify">
@@ -1202,7 +1186,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             </div>
 
             {/* Right Column on Desktop; 2nd (Directly Below Description Block) on Mobile & Tablet */}
-            <div className="max-lg:order-2 w-full lg:w-[420px] xl:w-[460px] lg:max-w-[560px] shrink-0 self-stretch lg:self-start">
+            <div className="max-lg:order-2 w-full lg:w-[370px] xl:w-[460px] lg:max-w-[560px] shrink-0 self-stretch lg:self-start">
               <div className="relative w-full rounded-2xl border border-amber-900/40 bg-[#1c120c] p-1.5 min-[480px]:max-lg:p-0 lg:p-2 shadow-md overflow-hidden transition-all hover:border-amber-500/60 hover:shadow-amber-950/40">
                 {!isPlayingWalkthrough ? (
                   <button
@@ -1266,7 +1250,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* STEP 1: Tailscale & FileZilla Server (Merged) */}
           {activeMinute === 1 && (
             <div>
-              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     1. Install Tailscale & FileZilla Server
@@ -1335,7 +1319,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* STEP 2: Storage Mount & Connection Instructions */}
           {activeMinute === 2 && (
             <div>
-              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-[#2d1c10] text-left">
                     2. Configure User & Storage Mount
@@ -1486,7 +1470,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* STEP 3 */}
           {activeMinute === 3 && (
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     3. Open Firewall Port 22 & Configure 24/7 Power Plan
@@ -1520,7 +1504,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* STEP 4 */}
           {activeMinute === 4 && (
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     4. Connect Mobile Phone over 5G
@@ -1659,7 +1643,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* MINUTE 1 */}
           {activeMinute === 1 && (
             <div>
-              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     1. Verify Docker Desktop + WSL2 & Tailscale Mesh IP
@@ -1702,7 +1686,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* MINUTE 2 */}
           {activeMinute === 2 && (
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     2. Deploy Nextcloud AIO Mastercontainer
@@ -1745,7 +1729,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* MINUTE 3 */}
           {activeMinute === 3 && (
             <div>
-              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     3. Save Master Passphrase & Mount D:\PersonalCloud
@@ -1818,7 +1802,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* MINUTE 4 */}
           {activeMinute === 4 && (
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     4. Tailscale Serve HTTPS & 24/7 Host Power Plan
@@ -1852,7 +1836,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           {/* MINUTE 5 */}
           {activeMinute === 5 && (
             <div>
-              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
+              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
                     5. Connect Nextcloud Mobile App (5G)

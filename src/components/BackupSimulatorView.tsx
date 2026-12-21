@@ -7,7 +7,8 @@ import {
   FileX,
   AlertTriangle,
   ChevronDown,
-  HelpCircle
+  HelpCircle,
+  Terminal
 } from 'lucide-react';
 
 export type BackupScenarioTab = 'troubleshooting' | 'ssdFail' | 'accidental' | 'ransomware';
@@ -17,19 +18,75 @@ interface BackupSimulatorViewProps {
   onScenarioChange?: (scenario: BackupScenarioTab) => void;
 }
 
-const SCENARIO_TABS: { id: BackupScenarioTab; label: string }[] = [
-  { id: 'troubleshooting', label: 'Troubleshooting & Reference' },
-  { id: 'ssdFail', label: 'Laptop Drive Failure' },
-  { id: 'accidental', label: 'Accidental Deletion' },
-  { id: 'ransomware', label: 'Ransomware Attack' }
+const SCENARIO_TABS: {
+  id: BackupScenarioTab;
+  label: string;
+  mobileLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'troubleshooting', label: 'Troubleshooting & Reference', mobileLabel: 'Help', icon: HelpCircle },
+  { id: 'ssdFail', label: 'Laptop Drive Failure', mobileLabel: 'Drive Loss', icon: Flame },
+  { id: 'accidental', label: 'Accidental Deletion', mobileLabel: 'Deleted', icon: FileX },
+  { id: 'ransomware', label: 'Ransomware Attack', mobileLabel: 'Ransom', icon: AlertTriangle }
 ];
 
 const SCENARIO_CAPSULE_POSITIONS = [
-  'translate-x-0 translate-y-0 min-[520px]:translate-x-0 min-[520px]:translate-y-0',
-  'translate-x-full translate-y-0 min-[520px]:translate-x-full min-[520px]:translate-y-0',
-  'translate-x-0 translate-y-full min-[520px]:translate-x-[200%] min-[520px]:translate-y-0',
-  'translate-x-full translate-y-full min-[520px]:translate-x-[300%] min-[520px]:translate-y-0'
+  'translate-x-0',
+  'translate-x-full',
+  'translate-x-[200%]',
+  'translate-x-[300%]'
 ] as const;
+
+const SERVICE_HEALTH_CHECKS = [
+  {
+    id: 'verify-port22',
+    step: '1',
+    name: 'FileZilla SFTP',
+    port: 'Port 22',
+    badge: 'TCP',
+    summary: 'Confirms SFTP listener is active',
+    command: 'Get-NetTCPConnection -LocalPort 22 -State Listen -ErrorAction SilentlyContinue',
+    expected: 'State = Listen on :22',
+    numClass: 'bg-[#fef3c7] text-[#b45309]',
+    badgeClass: 'bg-[#fef3c7]/80 text-[#b45309]'
+  },
+  {
+    id: 'verify-docker',
+    step: '2',
+    name: 'Nextcloud Master',
+    port: 'Port 8080',
+    badge: 'CONTAINER',
+    summary: 'Lists running containers & ports',
+    command: 'docker ps --filter "name=nextcloud" --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"',
+    expected: 'Status = Up (healthy)',
+    numClass: 'bg-[#cffafe] text-[#0e7490]',
+    badgeClass: 'bg-[#cffafe]/80 text-[#0e7490]'
+  },
+  {
+    id: 'verify-tailscale',
+    step: '3',
+    name: 'Tailscale Serve',
+    port: 'Port 443',
+    badge: 'PROXY',
+    summary: 'Verifies HTTPS proxy & node state',
+    command: 'tailscale serve status; tailscale status --peers=false',
+    expected: 'Active proxy → :11000',
+    numClass: 'bg-[#d1fae5] text-[#047857]',
+    badgeClass: 'bg-[#d1fae5]/80 text-[#047857]'
+  }
+] as const;
+
+const ALL_HEALTH_CHECKS_SCRIPT = [
+  '# VaultGuide Service Health & Readiness Checks (Read-Only)',
+  'Write-Host "`n[1/3] FileZilla SFTP (Port 22)" -ForegroundColor Yellow',
+  'Get-NetTCPConnection -LocalPort 22 -State Listen -ErrorAction SilentlyContinue',
+  '',
+  'Write-Host "`n[2/3] Nextcloud Master (Port 8080)" -ForegroundColor Cyan',
+  'docker ps --filter "name=nextcloud" --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"',
+  '',
+  'Write-Host "`n[3/3] Tailscale Serve (Port 443)" -ForegroundColor Green',
+  'tailscale serve status; tailscale status --peers=false'
+].join('\n');
 
 export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
   activeScenario = 'troubleshooting',
@@ -62,21 +119,14 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [activeScenarioIndex]);
 
-  const getScenarioIndexFromPointer = (clientX: number, clientY: number): number => {
+  const getScenarioIndexFromPointer = (clientX: number, _clientY: number): number => {
     const track = tabTrackRef.current;
     if (!track) return activeScenarioIndex;
     const rect = track.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return activeScenarioIndex;
-
-    const cols = window.innerWidth >= 520 ? 4 : 2;
-    const rows = Math.ceil(SCENARIO_TABS.length / cols);
+    if (rect.width <= 0) return activeScenarioIndex;
 
     const relX = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
-    const relY = Math.min(0.9999, Math.max(0, (clientY - rect.top) / rect.height));
-
-    const col = Math.floor(relX * cols);
-    const row = Math.floor(relY * rows);
-    return Math.min(SCENARIO_TABS.length - 1, Math.max(0, row * cols + col));
+    return Math.min(SCENARIO_TABS.length - 1, Math.max(0, Math.floor(relX * SCENARIO_TABS.length)));
   };
 
   const handleTabTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -287,7 +337,7 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
   return (
     <div className="space-y-10 text-[#2d1c10]">
       {/* Header */}
-      <section className="w-full space-y-2 border-b border-[#dfcebd] pb-4 text-center lg:text-left">
+      <section className="w-full space-y-2 text-center lg:text-left">
         <h1 className="w-full text-2xl sm:text-3xl font-bold tracking-tight text-[#2d1c10]">
           3-2-1 Automated Backup Strategy &amp; Recovery Playbook
         </h1>
@@ -297,143 +347,116 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
         </p>
       </section>
 
-      {/* Service Health & Readiness Checks (Upgraded PowerShell Commands with working Copy) */}
-      <section className="p-4 min-[520px]:p-6 md:p-7 bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] space-y-4 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[#c2410c] font-mono font-bold text-base min-[520px]:text-lg leading-none select-none">&gt;_</span>
-            <h2 className="text-sm min-[520px]:text-base md:text-lg font-bold text-[#2d1c10] tracking-tight">
-              Service Health &amp; Readiness Checks
-            </h2>
+      {/* Service Health & Readiness Checks (SFTP Controls Pattern — Single Unified Box) */}
+      <section className="bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] shadow-xs overflow-hidden">
+        <div className="px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 md:px-7 md:py-6 flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-3">
+          <div className="flex items-start min-[520px]:items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-100/90 text-amber-800 flex items-center justify-center shrink-0">
+              <Terminal className="w-[18px] h-[18px]" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm min-[520px]:text-base md:text-lg font-bold text-[#2d1c10] tracking-tight leading-snug">
+                Service Health &amp; Readiness Checks
+              </h2>
+              <p className="text-xs sm:text-[13px] text-[#7d5b3f] mt-0.5 leading-relaxed">
+                Run these read-only <strong>PowerShell</strong> checks together to confirm SFTP, Nextcloud, and Tailscale are active before restoring.
+              </p>
+            </div>
           </div>
-          <p className="text-xs sm:text-sm text-[#7d5b3f] mt-1 leading-relaxed">
-            Run these read-only checks in <strong>PowerShell</strong> to confirm that your SFTP listener, Nextcloud container, and Tailscale proxy are active before troubleshooting or restoring:
-          </p>
+
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#efe4d6]/75 text-[#6b4c35] text-[11px] font-semibold whitespace-nowrap shrink-0 self-start min-[520px]:self-center">
+            <Terminal className="w-3 h-3 text-[#92400e] shrink-0" />
+            <span>Read-only · PowerShell</span>
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 min-[520px]:grid-cols-3 gap-2.5 md:gap-3 lg:gap-4 pt-1">
-          {/* Card 1: FileZilla SFTP (Port 22) */}
-          <div className="bg-white rounded-xl border border-[#dfcebd] p-4 min-[520px]:p-3 md:p-4 lg:p-5 flex flex-col justify-between shadow-xs transition-shadow hover:shadow-sm min-w-0">
-            <div>
-              <div className="flex items-start justify-between gap-1.5 min-[520px]:gap-2">
-                <span className="text-xs min-[520px]:text-[11px] md:text-xs lg:text-sm font-bold text-[#2d1c10] leading-snug">
-                  FileZilla SFTP (Port 22)
-                </span>
-                <span className="text-[10px] min-[520px]:max-md:text-[9px] font-bold px-2 min-[520px]:max-md:px-1.5 py-0.5 rounded-full border border-[#fcd34d] bg-[#fef3c7] text-[#b45309] tracking-wider shrink-0">
-                  TCP
-                </span>
-              </div>
+        <div className="bg-white p-4 min-[520px]:p-5 md:p-6">
+          <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center gap-3 min-[520px]:gap-4">
+            {/* Left: 3 compact stacked health check rows */}
+            <div className="w-full min-[520px]:flex-1 space-y-2.5 min-w-0">
+              {SERVICE_HEALTH_CHECKS.map((check) => (
+                <div
+                  key={check.id}
+                  className="w-full text-left flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#f8f3ec]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-full font-mono text-[11px] font-bold flex items-center justify-center shrink-0 ${check.numClass}`}
+                    >
+                      {check.step}
+                    </span>
 
-              <div className="my-4 min-[520px]:my-3.5 lg:my-4">
-                <code className="no-box font-mono text-[11px] min-[520px]:text-[10px] md:text-[10.5px] lg:text-xs text-[#92400e] block select-all break-words leading-relaxed !bg-transparent !border-0 !p-0 !shadow-none !rounded-none">
-                  Get-NetTCPConnection -LocalPort 22 -State Listen -ErrorAction SilentlyContinue
-                </code>
-              </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-xs sm:text-[13px] font-bold text-[#2d1c10] truncate leading-snug">
+                          {check.name}
+                        </span>
+                        <span className="font-mono text-[10.5px] text-[#8c6b51] shrink-0">
+                          {check.port}
+                        </span>
+                      </div>
+                      <p className="text-[11px] sm:text-xs text-[#6b4c35] truncate mt-0.5 leading-snug">
+                        <span>{check.summary}</span>
+                        <span className="hidden md:inline text-[#9a785c]"> · Healthy: </span>
+                        <span className="hidden md:inline font-mono text-[#7d5f47]">{check.expected}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="hidden sm:flex items-center shrink-0">
+                    <span className={`inline-flex text-[9.5px] font-bold px-2 py-0.5 rounded-full tracking-wider ${check.badgeClass}`}>
+                      {check.badge}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => copyToClipboard('Get-NetTCPConnection -LocalPort 22 -State Listen -ErrorAction SilentlyContinue', 'verify-port22')}
-              className="w-full py-2.5 min-[520px]:py-2 lg:py-2.5 px-3 min-[520px]:px-2 lg:px-3 rounded-xl border border-[#fde68a] bg-[#fffbeb] hover:bg-[#fef3c7] text-[#92400e] text-xs min-[520px]:text-[11px] lg:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.99] whitespace-nowrap"
-              title="Copy PowerShell port 22 check"
-            >
-              {copiedId === 'verify-port22' ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-[#b45309] shrink-0" />
-                  <span>Copy port check</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Card 2: Nextcloud Master (8080) */}
-          <div className="bg-white rounded-xl border border-[#dfcebd] p-4 min-[520px]:p-3 md:p-4 lg:p-5 flex flex-col justify-between shadow-xs transition-shadow hover:shadow-sm min-w-0">
-            <div>
-              <div className="flex items-start justify-between gap-1.5 min-[520px]:gap-2">
-                <span className="text-xs min-[520px]:text-[11px] md:text-xs lg:text-sm font-bold text-[#2d1c10] leading-snug">
-                  Nextcloud Master (8080)
-                </span>
-                <span className="text-[10px] min-[520px]:max-md:text-[9px] font-bold px-2 min-[520px]:max-md:px-1.5 py-0.5 rounded-full border border-[#a5f3fc] bg-[#cffafe] text-[#0e7490] tracking-wider shrink-0">
-                  CONTAINER
-                </span>
-              </div>
-
-              <div className="my-4 min-[520px]:my-3.5 lg:my-4">
-                <code className="no-box font-mono text-[11px] min-[520px]:text-[10px] md:text-[10.5px] lg:text-xs text-[#0e7490] block select-all break-words leading-relaxed !bg-transparent !border-0 !p-0 !shadow-none !rounded-none">
-                  docker ps --filter &quot;name=nextcloud&quot; --format &quot;table &#123;&#123;.Names&#125;&#125;\t&#123;&#123;.Status&#125;&#125;\t&#123;&#123;.Ports&#125;&#125;&quot;
-                </code>
-              </div>
+            {/* Middle: Curly brace connecting all 3 checks to the single Copy button */}
+            <div className="hidden min-[520px]:flex items-center justify-center shrink-0 self-stretch text-[#cbb69d] select-none py-2">
+              <svg className="w-4 h-full min-h-[128px] max-h-[180px]" viewBox="0 0 14 84" preserveAspectRatio="none" fill="none">
+                <path
+                  d="M 2 4 C 6 4, 7 20, 7 38 C 7 41, 12 42, 12 42 C 12 42, 7 43, 7 46 C 7 64, 6 80, 2 80"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
             </div>
 
-            <button
-              type="button"
-              onClick={() => copyToClipboard('docker ps --filter "name=nextcloud" --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"', 'verify-docker')}
-              className="w-full py-2.5 min-[520px]:py-2 lg:py-2.5 px-3 min-[520px]:px-2 lg:px-3 rounded-xl border border-[#a5f3fc] bg-[#ecfeff] hover:bg-[#cffafe] text-[#0e7490] text-xs min-[520px]:text-[11px] lg:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.99] whitespace-nowrap"
-              title="Copy Nextcloud container check"
-            >
-              {copiedId === 'verify-docker' ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-[#0e7490] shrink-0" />
-                  <span>Copy docker ps</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Card 3: Tailscale Serve (Port 443) */}
-          <div className="bg-white rounded-xl border border-[#dfcebd] p-4 min-[520px]:p-3 md:p-4 lg:p-5 flex flex-col justify-between shadow-xs transition-shadow hover:shadow-sm min-w-0">
-            <div>
-              <div className="flex items-start justify-between gap-1.5 min-[520px]:gap-2">
-                <span className="text-xs min-[520px]:text-[11px] md:text-xs lg:text-sm font-bold text-[#2d1c10] leading-snug">
-                  Tailscale Serve (Port 443)
-                </span>
-                <span className="text-[10px] min-[520px]:max-md:text-[9px] font-bold px-2 min-[520px]:max-md:px-1.5 py-0.5 rounded-full border border-[#a7f3d0] bg-[#d1fae5] text-[#047857] tracking-wider shrink-0">
-                  PROXY
-                </span>
-              </div>
-
-              <div className="my-4 min-[520px]:my-3.5 lg:my-4">
-                <code className="no-box font-mono text-[11px] min-[520px]:text-[10px] md:text-[10.5px] lg:text-xs text-[#047857] block select-all break-words leading-relaxed !bg-transparent !border-0 !p-0 !shadow-none !rounded-none">
-                  tailscale serve status; tailscale status --peers=false
-                </code>
-              </div>
+            {/* Right: Single vertically centered Copy-All action */}
+            <div className="w-full min-[520px]:w-auto shrink-0 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => copyToClipboard(ALL_HEALTH_CHECKS_SCRIPT, 'verify-all')}
+                className={`w-full min-[520px]:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] whitespace-nowrap shadow-2xs ${
+                  copiedId === 'verify-all'
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-[#3a2415] hover:bg-[#4e311d] text-[#fcf8f3]'
+                }`}
+                title="Copy all 3 read-only PowerShell health checks into PowerShell"
+              >
+                {copiedId === 'verify-all' ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-200 shrink-0" />
+                    <span>All 3 copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 text-amber-200 shrink-0" />
+                    <span>Health check code</span>
+                  </>
+                )}
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => copyToClipboard('tailscale serve status; tailscale status --peers=false', 'verify-tailscale')}
-              className="w-full py-2.5 min-[520px]:py-2 lg:py-2.5 px-3 min-[520px]:px-2 lg:px-3 rounded-xl border border-[#a7f3d0] bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] text-xs min-[520px]:text-[11px] lg:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.99] whitespace-nowrap"
-              title="Copy Tailscale serve and daemon status"
-            >
-              {copiedId === 'verify-tailscale' ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-[#047857] shrink-0" />
-                  <span>Copy serve status</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </section>
 
       {/* Interactive Disaster Recovery & Troubleshooting Playbook */}
-      <section className="p-4 min-[520px]:p-6 md:p-7 bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] space-y-4 min-[520px]:space-y-5 shadow-xs">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[520px]:gap-4">
+      <section className="space-y-3.5">
+        <div className="px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 md:px-7 md:py-6 bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[520px]:gap-4">
           <div>
             <h2 className="text-sm min-[520px]:text-base md:text-lg font-bold text-[#2d1c10] flex items-center gap-2">
               {selectedScenario === 'troubleshooting' ? (
@@ -454,53 +477,36 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
             </p>
           </div>
 
-          {/* Liquid-Glass Sliding Capsule Scenario Tab Bar */}
-          <div className="relative w-full xl:flex-1 xl:max-w-[740px] rounded-[18px] min-[520px]:rounded-full p-0 liquid-glass-lens-surface bg-gradient-to-b from-[#fffaf4]/75 via-[#fcf8f3]/55 to-[#f5ece1]/68 border border-white/95 ring-1 ring-[#dfcebd]/75 shadow-[0_10px_28px_rgba(45,28,16,0.09),0_2px_8px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.96),inset_0_-1.5px_2px_rgba(180,83,9,0.06)] transition-all duration-300">
-            {/* Layer 1: Optical Specular Highlights */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full overflow-hidden"
-            >
-              <span className="block absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
-              <span className="block absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-            </div>
-
-            {/* Layer 2: Interactive Lens Buttons & Sliding Liquid-Glass Active Capsule (Tap, Drag & Swipe) */}
+          {/* Softly Matched Sliding Cream Scenario Tab Bar */}
+          <div className="relative w-full xl:flex-1 xl:max-w-[740px] rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
+            {/* Interactive Buttons & Sliding Active Capsule (Tap, Drag & Swipe) */}
             <div
               ref={tabTrackRef}
               onPointerDown={handleTabTrackPointerDown}
               onPointerMove={handleTabTrackPointerMove}
               onPointerUp={handleTabTrackPointerEnd}
               onPointerCancel={handleTabTrackPointerEnd}
-              className={`relative grid grid-cols-[repeat(2,minmax(0,1fr))] auto-rows-fr min-[520px]:grid-cols-[repeat(4,minmax(0,1fr))] items-stretch rounded-[18px] min-[520px]:rounded-full overflow-hidden touch-pan-y select-none ${
+              className={`relative grid grid-cols-[repeat(4,minmax(0,1fr))] auto-rows-fr items-stretch rounded-full overflow-hidden touch-pan-y select-none ${
                 isDragging ? 'cursor-grabbing' : ''
               }`}
             >
-              {/* Dynamic Sliding Liquid-Glass Active Lens Capsule */}
+              {/* Softly Matched Sliding Cream Active Capsule */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-0 left-0 w-1/2 h-1/2 min-[520px]:w-1/4 min-[520px]:h-full p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${SCENARIO_CAPSULE_POSITIONS[visualScenarioIndex]}`}
+                className={`pointer-events-none absolute inset-y-0 left-0 w-1/4 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${SCENARIO_CAPSULE_POSITIONS[visualScenarioIndex]}`}
               >
                 <div
-                  className={`relative w-full h-full rounded-[18px] min-[520px]:rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
-                    isDragging || isMorphing || pressedIndex === visualScenarioIndex ? 'scale-[1.035]' : 'scale-100'
-                  } bg-gradient-to-b from-white/95 via-amber-100/42 to-white/75 border border-amber-400/55 shadow-[0_6px_18px_rgba(180,83,9,0.16),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(180,83,9,0.12)]`}
-                >
-                  {/* Top Fresnel Convex Arc */}
-                  <span className="pointer-events-none absolute inset-x-2 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
-                  {/* Internal Touch Illumination Core */}
-                  <span
-                    className={`pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.95)_0%,rgba(254,243,199,0.45)_45%,transparent_75%)] ${
-                      isDragging || pressedIndex === visualScenarioIndex ? 'opacity-95' : 'opacity-30'
-                    }`}
-                  />
-                </div>
+                  className={`relative w-full h-full rounded-full transition-transform duration-200 ${
+                    isDragging || isMorphing || pressedIndex === visualScenarioIndex ? 'scale-[0.985]' : 'scale-100'
+                  } bg-[#fcf8f3]/95 border border-[#d8c4ad]/90 shadow-[0_1px_4px_rgba(45,28,16,0.08)]`}
+                />
               </div>
 
               {SCENARIO_TABS.map((tab, idx) => {
                 const isSelected = selectedScenario === tab.id;
                 const isVisuallyActive = visualScenarioIndex === idx;
                 const isPressed = pressedIndex === idx;
+                const TabIcon = tab.icon;
 
                 return (
                   <button
@@ -512,22 +518,47 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
                       handleScenarioChange(tab.id);
                     }}
                     aria-pressed={isSelected}
-                    className={`relative z-10 w-full h-full min-w-0 overflow-hidden group flex items-center justify-center text-center px-2.5 sm:px-3 xl:px-3.5 py-2.5 min-[520px]:py-2 rounded-[18px] min-[520px]:rounded-full bg-transparent border border-transparent shadow-none text-[11px] sm:text-xs leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+                    aria-label={tab.label}
+                    className={`relative z-10 w-full h-full min-w-0 overflow-hidden group flex flex-col min-[520px]:flex-row items-center justify-center text-center py-2 px-1 sm:px-3 xl:px-3.5 rounded-full bg-transparent border border-transparent shadow-none text-[11px] sm:text-xs leading-tight focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
                       isDragging ? 'cursor-grabbing' : 'cursor-pointer'
-                    } ${isPressed && !isDragging ? 'scale-[0.95]' : 'scale-100'}`}
+                    } ${isPressed && !isDragging ? 'scale-[0.97]' : 'scale-100'}`}
                   >
-                    {/* Touch Finger-Glow Bloom for Inactive Tabs */}
+                    {/* Subtle Press Tint for Inactive Tabs */}
                     {!isVisuallyActive && (
                       <span
                         aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 rounded-[18px] min-[520px]:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.85)_0%,rgba(254,243,199,0.35)_50%,transparent_75%)] ${
-                          isPressed ? 'opacity-90' : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-45'
+                        className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 bg-[#fcf8f3]/45 ${
+                          isPressed ? 'opacity-100' : 'opacity-0'
                         }`}
                       />
                     )}
+
+                    {/* Bare Icon strictly on mobile (<520px) */}
                     <span
-                      className={`relative z-10 transition-colors 2xl:whitespace-nowrap ${
-                        isVisuallyActive ? 'font-bold text-[#2d1c10]' : 'font-semibold text-[#6b4c35] group-hover:text-[#2d1c10]'
+                      className={`relative z-10 min-[520px]:hidden flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                        isVisuallyActive
+                          ? 'text-[#92400e]'
+                          : 'text-[#7d5f47] group-hover:text-[#2d1c10]'
+                      }`}
+                    >
+                      <TabIcon className="w-[18px] h-[18px]" />
+                    </span>
+
+                    {/* Compact 1-2 word label strictly on mobile (<520px) */}
+                    <span
+                      className={`relative z-10 min-[520px]:hidden text-[10px] min-[390px]:text-[11px] leading-tight mt-0.5 max-w-full truncate transition-colors ${
+                        isVisuallyActive
+                          ? 'font-semibold text-[#2d1c10]'
+                          : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
+                      }`}
+                    >
+                      {tab.mobileLabel}
+                    </span>
+
+                    {/* Full label on tablet (520px+) and desktop */}
+                    <span
+                      className={`relative z-10 hidden min-[520px]:inline transition-colors 2xl:whitespace-nowrap ${
+                        isVisuallyActive ? 'font-semibold text-[#2d1c10]' : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
                       }`}
                     >
                       {tab.label}
@@ -541,34 +572,36 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
 
         {/* Dynamic Content Area: Either Troubleshooting Accordion or Recovery Steps */}
         {selectedScenario === 'troubleshooting' ? (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {faqs.map((faq) => {
               const isOpen = expandedFaq === faq.id;
               return (
-                <div 
+                <div
                   key={faq.id}
-                  className="bg-white rounded-2xl border border-[#dfcebd] shadow-2xs overflow-hidden transition-all hover:border-amber-300"
+                  className="bg-white rounded-2xl border border-[#dfcebd] overflow-hidden shadow-2xs transition-colors hover:border-amber-300"
                 >
                   <button
                     type="button"
                     onClick={() => setExpandedFaq(isOpen ? null : faq.id)}
-                    className="w-full py-4 px-5 sm:px-6 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+                    className={`w-full py-4 px-4 min-[520px]:px-6 md:px-7 flex items-center justify-between text-left transition-colors cursor-pointer select-none hover:bg-[#fcf8f3]/70 ${
+                      isOpen ? 'rounded-t-2xl' : 'rounded-2xl'
+                    }`}
                     aria-expanded={isOpen}
                   >
                     <span className="text-sm font-bold text-[#2d1c10] pr-4">
                       {faq.question}
                     </span>
-                    <ChevronDown 
+                    <ChevronDown
                       className={`w-4 h-4 text-[#8c6b51] shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-amber-800' : ''
-                      }`} 
+                      }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 space-y-3 border-t border-[#ebdcc9] pt-3.5 text-xs">
+                    <div className="px-4 min-[520px]:px-6 md:px-7 pb-5 space-y-3 border-t border-[#ebdcc9]/80 pt-3.5 text-xs bg-[#fffcf8] rounded-b-2xl">
                       <p className="text-[#6b4c35] leading-relaxed">{faq.answer}</p>
-                      
+
                       {faq.command && (
                         <div className="relative group mt-2">
                           <pre className="p-3 bg-slate-950 rounded-lg border border-slate-800 font-mono text-[11px] text-cyan-300 overflow-x-auto">
@@ -596,8 +629,8 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
           </div>
         ) : activeScenarioData ? (
           /* Selected Disaster Scenario Walkthrough */
-          <div className="space-y-4">
-            <div className="p-5 sm:p-6 bg-white rounded-2xl border border-[#dfcebd] space-y-1.5 shadow-2xs">
+          <div className="space-y-2.5">
+            <div className="p-4 min-[520px]:px-6 min-[520px]:py-5 md:px-7 bg-white rounded-2xl border border-[#dfcebd] space-y-1.5 shadow-2xs">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h3 className="text-base font-bold text-[#2d1c10]">{activeScenarioData.title}</h3>
                 <span className="text-[11px] font-mono text-amber-900 px-2.5 py-0.5 bg-amber-50/70 rounded-full border border-amber-400 font-medium">
@@ -610,18 +643,20 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
             </div>
 
             {/* Steps List */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {activeScenarioData.restorationSteps.map((s, idx) => {
                 const isExpanded = expandedStep === idx;
                 return (
-                  <div 
-                    key={idx} 
-                    className="bg-white rounded-2xl border border-[#dfcebd] shadow-2xs overflow-hidden transition-all hover:border-amber-300"
+                  <div
+                    key={idx}
+                    className="bg-white rounded-2xl border border-[#dfcebd] overflow-hidden shadow-2xs transition-colors hover:border-amber-300"
                   >
                     <button
                       type="button"
                       onClick={() => toggleStep(idx)}
-                      className="w-full py-4 px-5 sm:px-6 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+                      className={`w-full py-4 px-4 min-[520px]:px-6 md:px-7 flex items-center justify-between text-left transition-colors cursor-pointer select-none hover:bg-[#fcf8f3]/70 ${
+                        isExpanded ? 'rounded-t-2xl' : 'rounded-2xl'
+                      }`}
                       aria-expanded={isExpanded}
                       title={isExpanded ? 'Hide step details' : 'Show step details'}
                     >
@@ -632,16 +667,16 @@ export const BackupSimulatorView: React.FC<BackupSimulatorViewProps> = ({
                       </div>
 
                       <div className="flex items-center shrink-0">
-                        <ChevronDown 
+                        <ChevronDown
                           className={`w-4 h-4 text-[#8c6b51] transition-transform duration-200 ${
                             isExpanded ? 'rotate-180 text-amber-800' : ''
-                          }`} 
+                          }`}
                         />
                       </div>
                     </button>
 
                     {isExpanded && (
-                      <div className="px-5 sm:px-6 pb-5 space-y-3 border-t border-[#ebdcc9] pt-3.5">
+                      <div className="px-4 min-[520px]:px-6 md:px-7 pb-5 space-y-3 border-t border-[#ebdcc9]/80 pt-3.5 bg-[#fffcf8] rounded-b-2xl">
                         <p className="text-xs text-[#6b4c35] leading-relaxed">{s.detail}</p>
 
                         {s.command && (

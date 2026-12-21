@@ -5,6 +5,7 @@ const nodes = [
   {
     id: 'mobile',
     label: 'Mobile Client',
+    mobileLabel: 'Mobile',
     sub: '5G WireGuard',
     icon: Smartphone,
     details: {
@@ -19,6 +20,7 @@ const nodes = [
   {
     id: 'tailscale',
     label: 'Tailscale Mesh',
+    mobileLabel: 'Mesh',
     sub: 'Encrypted VPN',
     icon: Shield,
     details: {
@@ -33,6 +35,7 @@ const nodes = [
   {
     id: 'host',
     label: 'Host Laptop',
+    mobileLabel: 'Host',
     sub: 'Windows Server',
     icon: Laptop,
     details: {
@@ -47,6 +50,7 @@ const nodes = [
   {
     id: 'sftpService',
     label: 'Direct SFTP',
+    mobileLabel: 'SFTP',
     sub: 'Port 22 Native',
     icon: Server,
     details: {
@@ -61,6 +65,7 @@ const nodes = [
   {
     id: 'dockerAio',
     label: 'Nextcloud AIO',
+    mobileLabel: 'Cloud',
     sub: 'Docker Cloud',
     icon: Layers,
     details: {
@@ -75,6 +80,7 @@ const nodes = [
   {
     id: 'backupStorage',
     label: '3-2-1 Backup',
+    mobileLabel: 'Backup',
     sub: 'Borg + Rclone',
     icon: Cloud,
     details: {
@@ -89,15 +95,19 @@ const nodes = [
 ];
 
 const ACTIVE_CAPSULE_POSITIONS = [
-  'translate-x-0 translate-y-0 min-[520px]:translate-x-0 min-[520px]:translate-y-0 lg:translate-x-0 lg:translate-y-0',
-  'translate-x-full translate-y-0 min-[520px]:translate-x-full min-[520px]:translate-y-0 lg:translate-x-full lg:translate-y-0',
-  'translate-x-0 translate-y-full min-[520px]:translate-x-[200%] min-[520px]:translate-y-0 lg:translate-x-[200%] lg:translate-y-0',
-  'translate-x-full translate-y-full min-[520px]:translate-x-0 min-[520px]:translate-y-full lg:translate-x-[300%] lg:translate-y-0',
-  'translate-x-0 translate-y-[200%] min-[520px]:translate-x-full min-[520px]:translate-y-full lg:translate-x-[400%] lg:translate-y-0',
-  'translate-x-full translate-y-[200%] min-[520px]:translate-x-[200%] min-[520px]:translate-y-full lg:translate-x-[500%] lg:translate-y-0'
+  'translate-x-0',
+  'translate-x-full',
+  'translate-x-[200%]',
+  'translate-x-[300%]',
+  'translate-x-[400%]',
+  'translate-x-[500%]'
 ] as const;
 
-export const TopologyInspector: React.FC = () => {
+interface TopologyInspectorProps {
+  header?: React.ReactNode;
+}
+
+export const TopologyInspector: React.FC<TopologyInspectorProps> = ({ header }) => {
   const [selectedNode, setSelectedNode] = useState<string>('mobile');
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [pressedIndex, setPressedIndex] = useState<number | null>(null);
@@ -133,27 +143,18 @@ export const TopologyInspector: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [selectedIndex]);
 
-  const getIndexFromPointer = (clientX: number, clientY: number): number => {
+  const getIndexFromPointer = (clientX: number): number => {
     const track = trackRef.current;
     if (!track) return selectedIndex;
     const rect = track.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return selectedIndex;
-
-    const width = window.innerWidth;
-    const cols = width >= 1024 ? 6 : width >= 520 ? 3 : 2;
-    const rows = Math.ceil(nodes.length / cols);
-
+    if (rect.width <= 0) return selectedIndex;
     const relX = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width));
-    const relY = Math.min(0.9999, Math.max(0, (clientY - rect.top) / rect.height));
-
-    const col = Math.floor(relX * cols);
-    const row = Math.floor(relY * rows);
-    return Math.min(nodes.length - 1, Math.max(0, row * cols + col));
+    return Math.min(nodes.length - 1, Math.max(0, Math.floor(relX * nodes.length)));
   };
 
   const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    const startIdx = getIndexFromPointer(e.clientX, e.clientY);
+    const startIdx = getIndexFromPointer(e.clientX);
     dragStartRef.current = { x: e.clientX, y: e.clientY, index: startIdx };
     didDragRef.current = false;
     setPressedIndex(startIdx);
@@ -186,7 +187,7 @@ export const TopologyInspector: React.FC = () => {
     }
 
     if (didDragRef.current) {
-      const targetIdx = getIndexFromPointer(e.clientX, e.clientY);
+      const targetIdx = getIndexFromPointer(e.clientX);
       setPressedIndex(targetIdx);
       setSelectedNode((prev) => (nodes[targetIdx].id === prev ? prev : nodes[targetIdx].id));
     }
@@ -196,7 +197,7 @@ export const TopologyInspector: React.FC = () => {
     const start = dragStartRef.current;
     if (start && didDragRef.current) {
       const dx = e.clientX - start.x;
-      const landedIdx = getIndexFromPointer(e.clientX, e.clientY);
+      const landedIdx = getIndexFromPointer(e.clientX);
       if (landedIdx === start.index && Math.abs(dx) >= 24) {
         const step = dx > 0 ? 1 : -1;
         const nextIdx = (start.index + step + nodes.length) % nodes.length;
@@ -226,127 +227,128 @@ export const TopologyInspector: React.FC = () => {
 
   return (
     <div
-      className="space-y-4"
+      className="bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] shadow-xs overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Liquid-Glass Sliding Capsule Pipeline Nav Bar (MobileBottomNav Pattern) */}
-      <div className="relative rounded-[18px] lg:rounded-full p-0 liquid-glass-lens-surface bg-gradient-to-b from-[#fffaf4]/75 via-[#fcf8f3]/55 to-[#f5ece1]/68 border border-white/95 ring-1 ring-[#dfcebd]/75 shadow-[0_10px_28px_rgba(45,28,16,0.09),0_2px_8px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.96),inset_0_-1.5px_2px_rgba(180,83,9,0.06)] transition-all duration-300">
-        {/* Layer 1: Optical Specular Highlights */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[18px] lg:rounded-full overflow-hidden"
-        >
-          <span className="block absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
-          <span className="block absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-        </div>
+      {/* Header + Liquid-Glass Sliding Capsule Pipeline Nav Bar */}
+      <div className="p-3.5 min-[520px]:p-5 md:p-5 xl:p-6 space-y-4">
+        {header}
 
-        {/* Layer 2: Interactive Lens Buttons & Morphing Active Glass Capsule (Click, Drag & Swipe) */}
-        <div
-          ref={trackRef}
-          onPointerDown={handleTrackPointerDown}
-          onPointerMove={handleTrackPointerMove}
-          onPointerUp={handleTrackPointerEnd}
-          onPointerCancel={handleTrackPointerEnd}
-          className={`relative grid grid-cols-2 min-[520px]:max-lg:grid-cols-3 lg:grid-cols-6 items-stretch rounded-[18px] lg:rounded-full overflow-hidden touch-pan-y select-none ${
-            isDragging ? 'cursor-grabbing' : ''
-          }`}
-        >
-          {/* Dynamic Sliding Liquid-Glass Active Lens Capsule */}
+        {/* Softly Matched Sliding Cream Pipeline Nav Bar (Single-Row Across Mobile, Tablet & Desktop) */}
+        <div className="relative rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
+          {/* Interactive Buttons & Sliding Active Capsule (Click, Drag & Swipe) */}
           <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-0 w-1/2 h-1/3 min-[520px]:max-lg:w-1/3 min-[520px]:max-lg:h-1/2 lg:w-1/6 lg:h-full p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ACTIVE_CAPSULE_POSITIONS[selectedIndex]}`}
+            ref={trackRef}
+            onPointerDown={handleTrackPointerDown}
+            onPointerMove={handleTrackPointerMove}
+            onPointerUp={handleTrackPointerEnd}
+            onPointerCancel={handleTrackPointerEnd}
+            className={`relative grid grid-cols-[repeat(6,minmax(0,1fr))] items-stretch rounded-full overflow-hidden touch-pan-y select-none ${
+              isDragging ? 'cursor-grabbing' : ''
+            }`}
           >
+            {/* Softly Matched Sliding Cream Active Capsule */}
             <div
-              className={`relative w-full h-full rounded-[18px] lg:rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
-                isDragging || isMorphing || pressedIndex === selectedIndex ? 'scale-[1.035]' : 'scale-100'
-              } bg-gradient-to-b from-white/95 via-amber-100/42 to-white/75 border border-amber-400/55 shadow-[0_6px_18px_rgba(180,83,9,0.16),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(180,83,9,0.12)]`}
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-0 w-1/6 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ACTIVE_CAPSULE_POSITIONS[selectedIndex]}`}
             >
-              {/* Top Fresnel Convex Arc */}
-              <span className="pointer-events-none absolute inset-x-2 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
-              {/* Internal Touch Illumination Core */}
-              <span
-                className={`pointer-events-none absolute inset-0 rounded-[18px] lg:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.95)_0%,rgba(254,243,199,0.45)_45%,transparent_75%)] ${
-                  isDragging || pressedIndex === selectedIndex ? 'opacity-95' : 'opacity-30'
-                }`}
+              <div
+                className={`relative w-full h-full rounded-full transition-transform duration-200 ${
+                  isDragging || isMorphing || pressedIndex === selectedIndex ? 'scale-[0.985]' : 'scale-100'
+                } bg-[#fcf8f3]/95 border border-[#d8c4ad]/90 shadow-[0_1px_4px_rgba(45,28,16,0.08)]`}
               />
             </div>
-          </div>
 
-          {nodes.map((node, idx) => {
-            const isSelected = selectedNode === node.id;
-            const isPressed = pressedIndex === idx;
-            const NodeIcon = node.icon;
+            {nodes.map((node, idx) => {
+              const isSelected = selectedNode === node.id;
+              const isPressed = pressedIndex === idx;
+              const NodeIcon = node.icon;
 
-            return (
-              <button
-                key={node.id}
-                type="button"
-                onClick={() => {
-                  if (didDragRef.current) return;
-                  setPressedIndex(null);
-                  setSelectedNode(node.id);
-                }}
-                aria-current={isSelected ? 'step' : undefined}
-                className={`relative z-10 w-full h-full group flex items-center gap-2.5 lg:gap-2 px-3 sm:px-3.5 lg:px-3 py-2.5 rounded-[18px] lg:rounded-full bg-transparent border border-transparent shadow-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
-                  isDragging ? 'cursor-grabbing' : 'cursor-grab active:cursor-grabbing'
-                } ${isPressed && !isDragging ? 'scale-[0.95]' : 'scale-100'}`}
-              >
-                {/* Touch Finger-Glow Bloom for Inactive Tabs */}
-                {!isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 rounded-[18px] lg:rounded-full transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.85)_0%,rgba(254,243,199,0.35)_50%,transparent_75%)] ${
-                      isPressed ? 'opacity-90' : 'opacity-0 group-hover:opacity-45'
-                    }`}
-                  />
-                )}
-
-                <div
-                  className={`relative z-10 p-2 rounded-lg lg:rounded-full shrink-0 transition-all duration-200 ${
-                    isSelected
-                      ? 'bg-amber-600 text-[#fffaf4] shadow-xs scale-105'
-                      : 'bg-amber-100/85 text-amber-800 group-hover:bg-amber-200/80 group-hover:scale-105'
-                  }`}
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => {
+                    if (didDragRef.current) return;
+                    setPressedIndex(null);
+                    setSelectedNode(node.id);
+                  }}
+                  aria-label={node.label}
+                  aria-current={isSelected ? 'step' : undefined}
+                  className={`relative z-10 w-full h-full min-w-0 group flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-1.5 xl:gap-2 py-2 px-1 lg:px-2.5 xl:px-3.5 rounded-full bg-transparent border border-transparent shadow-none text-center lg:text-left focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+                    isDragging ? 'cursor-grabbing' : 'cursor-pointer'
+                  } ${isPressed && !isDragging ? 'scale-[0.97]' : 'scale-100'}`}
                 >
-                  <NodeIcon className="w-4 h-4" />
-                </div>
-                <div className="relative z-10 min-w-0 flex-1">
-                  <div className={`flex items-center gap-1 text-xs leading-tight transition-colors ${isSelected ? 'font-bold text-[#2d1c10]' : 'font-semibold text-[#4a3220] group-hover:text-[#2d1c10]'}`}>
-                    <span className={`font-mono text-[9px] max-lg:hidden ${isSelected ? 'text-amber-700' : 'text-[#8c6b51]'}`}>
-                      {idx + 1}.
-                    </span>
-                    <span className="truncate">{node.label}</span>
+                  {/* Subtle Press Tint for Inactive Tabs */}
+                  {!isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 bg-[#fcf8f3]/45 ${
+                        isPressed ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  )}
+
+                  <span
+                    className={`relative z-10 flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      isSelected
+                        ? 'text-[#92400e]'
+                        : 'text-[#7d5f47] group-hover:text-[#2d1c10]'
+                    }`}
+                  >
+                    <NodeIcon className="w-[18px] h-[18px] lg:w-4 lg:h-4" />
+                  </span>
+
+                  {/* Compact 1-word label on mobile & tablet (<960px) */}
+                  <span
+                    className={`relative z-10 lg:hidden text-[10px] min-[390px]:text-[11px] leading-tight mt-0.5 max-w-full truncate transition-colors ${
+                      isSelected
+                        ? 'font-semibold text-[#2d1c10]'
+                        : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
+                    }`}
+                  >
+                    {node.mobileLabel}
+                  </span>
+
+                  {/* Full title + monospace sublabel on desktop (960px+) */}
+                  <div className="relative z-10 hidden lg:block min-w-0 flex-1">
+                    <div className={`flex items-center gap-1 lg:text-[11px] xl:text-xs leading-tight transition-colors ${isSelected ? 'font-semibold text-[#2d1c10]' : 'font-medium text-[#6b4c35] group-hover:text-[#2d1c10]'}`}>
+                      <span className={`font-mono text-[9px] ${isSelected ? 'text-[#92400e]' : 'text-[#8c6b51]'}`}>
+                        {idx + 1}.
+                      </span>
+                      <span className="truncate">{node.label}</span>
+                    </div>
+                    <div className={`lg:text-[9px] xl:text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-[#92400e] font-medium' : 'text-[#8c6b51]'}`}>
+                      {node.sub}
+                    </div>
                   </div>
-                  <div className={`text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-amber-800 font-medium' : 'text-[#8c6b51]'}`}>
-                    {node.sub}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Selected Node Details Box */}
-      <div className="relative z-10 p-5 sm:p-6 bg-white rounded-2xl border border-[#efe4d6]/80 shadow-sm transition-colors">
+      {/* Selected Node Details Panel (Flush Bottom Half of Single Box) */}
+      <div className="relative z-10 p-4 min-[520px]:p-5 xl:p-6 bg-white transition-colors">
         <div
           key={activeNode.id}
           style={{ animation: 'fade-node-in 0.25s ease-out' }}
           className="space-y-5"
         >
-          <div className="flex flex-row items-start justify-between gap-3 sm:gap-4 w-full">
-            <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
-              <div className="p-2.5 bg-amber-100/80 rounded-xl text-amber-800 shrink-0">
+          <div className="flex flex-wrap lg:flex-nowrap lg:flex-row items-center lg:items-start justify-between gap-x-2.5 gap-y-2 sm:gap-x-3.5 lg:gap-4 w-full">
+            <div className="max-lg:contents lg:flex lg:items-center lg:gap-3.5 lg:flex-1 lg:min-w-0">
+              <div className="p-2 min-[520px]:p-2.5 bg-amber-100/80 rounded-xl text-amber-800 shrink-0 max-lg:order-1">
                 <ActiveIcon className="w-5 h-5" />
               </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm sm:text-[15px] font-bold text-[#2d1c10] leading-snug">{activeNode.details.title}</h4>
-                <p className="text-xs text-[#6b4c35] mt-1 w-full leading-relaxed">{activeNode.details.description}</p>
+              <div className="max-lg:contents lg:flex-1 lg:min-w-0">
+                <h4 className="max-lg:order-2 max-lg:flex-1 max-lg:min-w-0 text-sm sm:text-[15px] font-bold text-[#2d1c10] leading-snug">{activeNode.details.title}</h4>
+                <p className="max-lg:order-4 max-lg:basis-full text-xs text-[#6b4c35] lg:mt-1 w-full leading-relaxed text-justify">{activeNode.details.description}</p>
               </div>
             </div>
 
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 font-mono text-[11px] font-medium shrink-0 self-start">
+            <span className="max-lg:order-3 inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 font-mono text-[10.5px] sm:text-[11px] font-medium shrink-0 self-center lg:self-start">
               {activeNode.id}
             </span>
           </div>
@@ -358,7 +360,7 @@ export const TopologyInspector: React.FC = () => {
               .map(([key, val], idx) => (
                 <div
                   key={idx}
-                  className="px-4 py-3.5 rounded-xl bg-[#f8f3ec] border border-[#efe5d8]/80 space-y-1.5"
+                  className="px-4 py-3.5 rounded-xl bg-[#f8f3ec] space-y-1.5"
                 >
                   <span className="text-[10px] uppercase font-mono tracking-wider text-[#9a785c] font-semibold block">
                     {key.replace(/([A-Z])/g, ' $1')}

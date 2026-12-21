@@ -1,5 +1,35 @@
 @import "tailwindcss";
 
+@theme {
+  --breakpoint-lg: 960px;
+}
+
+@custom-variant lg {
+  @media (width >= 960px) {
+    @slot;
+  }
+  html.force-desktop-site & {
+    @slot;
+  }
+}
+
+@custom-variant max-lg {
+  @media (width < 960px) {
+    html:not(.force-desktop-site) & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant xl {
+  @media (width >= 1280px) {
+    @slot;
+  }
+  html.force-desktop-site-scaled & {
+    @slot;
+  }
+}
+
 @layer base {
   html, body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -478,8 +508,8 @@ main > div:nth-of-type(1),
   max-width: 100% !important;
 }
 
-/* For desktop users only: use full maximum length/width */
-@media (min-width: 1024px) {
+/* For desktop users only (including mobile & tablet Desktop Site mode): use full maximum length/width */
+@media (min-width: 960px) {
   div#root > div > main,
   #root main,
   main,
@@ -490,6 +520,34 @@ main > div:nth-of-type(1),
     max-width: 100% !important;
     width: 100% !important;
   }
+}
+
+html.force-desktop-site div#root > div > main,
+html.force-desktop-site #root main,
+html.force-desktop-site main,
+html.force-desktop-site div#root > div > main > div:nth-of-type(1),
+html.force-desktop-site div#root > div > main > div,
+html.force-desktop-site div#root > div > footer > div:nth-of-type(1),
+html.force-desktop-site footer > div {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Tablets in Desktop Site mode whose browser stays < 960px render exact 1280px desktop view scaled cleanly */
+html.force-desktop-site-scaled {
+  width: 1280px !important;
+  min-width: 1280px !important;
+  zoom: var(--desktop-site-scale, 0.75);
+}
+
+html.force-desktop-site-scaled body {
+  width: 1280px !important;
+  min-width: 1280px !important;
+  min-height: calc(100vh / var(--desktop-site-scale, 0.75)) !important;
+}
+
+html.force-desktop-site-scaled #root > div {
+  min-height: calc(100vh / var(--desktop-site-scale, 0.75)) !important;
 }
 
 /* Liquid Glass Optical Lensing Surface */
