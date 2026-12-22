@@ -31,6 +31,51 @@ interface GettingStartedOnboardingProps {
   onStepChange?: (step: number) => void;
 }
 
+const PowerShellLogo: React.FC<{ className?: string }> = ({ className = 'w-4 h-4 shrink-0' }) => {
+  const gradId = React.useId();
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#2D4664" />
+          <stop offset="100%" stopColor="#0C131B" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M7.6 3.5H20.6Q22.4 3.5 21.95 5.3L18.65 18.7Q18.2 20.5 16.4 20.5H3.4Q1.6 20.5 2.05 18.7L5.35 5.3Q5.8 3.5 7.6 3.5Z"
+        fill={`url(#${gradId})`}
+        stroke="#0C131B"
+        strokeWidth="0.6"
+      />
+      <path
+        d="M7.7 4.2H20.2"
+        stroke="#A9C8FF"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8.3 8.2L12.6 12L6.9 15.8"
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11.7 16.1H15.8"
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+};
+
 export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> = ({
   onNavigate,
   onOpenRunbookExport,
@@ -70,7 +115,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
   const [controlProcessTab, setControlProcessTab] = useState<'shutdown' | 'retrieve' | 'restart' | 'status' | 'delete'>('shutdown');
 
   // Nextcloud specific states
-  const [passphrase, setPassphrase] = useState<string>('aio-master-secret-vault-2026-safe-key');
+  const [tailnetDomain, setTailnetDomain] = useState<string>('');
   const [memoriesEnabled, setMemoriesEnabled] = useState<boolean>(true);
   const [borgBackupEnabled, setBorgBackupEnabled] = useState<boolean>(true);
 
@@ -161,47 +206,47 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
     }
   ];
 
-  // Nextcloud Steps definition
+  // Nextcloud Steps definition (5 steps matching SFTP)
   const nextcloudMinuteSteps = [
     {
       minute: 1,
       timeEst: '01:00',
-      title: 'Verify Docker Desktop + WSL2 & Tailscale',
-      shortTitle: 'WSL2 & Tailscale',
-      mobileLabel: 'WSL2',
-      subtitle: 'Virtualization prerequisites & encrypted WireGuard mesh'
+      title: 'Install Prerequisites & Deploy Docker AIO',
+      shortTitle: 'Install & Deploy',
+      mobileLabel: 'Deploy',
+      subtitle: 'Docker Desktop WSL2, Tailscale, MagicDNS & AIO container'
     },
     {
       minute: 2,
       timeEst: '02:00',
-      title: 'Deploy Nextcloud AIO Mastercontainer',
-      shortTitle: 'Deploy Docker AIO',
-      mobileLabel: 'Docker',
-      subtitle: 'Single docker command to launch all-in-one container manager'
+      title: 'Master Passphrase & Submit Domain',
+      shortTitle: 'Passphrase & Disk',
+      mobileLabel: 'Disk',
+      subtitle: 'Retrieve 8-word passphrase and bind Tailscale domain'
     },
     {
       minute: 3,
       timeEst: '03:00',
-      title: 'Master Passphrase & Mount D:\\PersonalCloud',
-      shortTitle: 'Passphrase & Disk',
-      mobileLabel: 'Disk',
-      subtitle: 'Save disaster recovery key and bind native hard drive partition'
-    },
-    {
-      minute: 4,
-      timeEst: '04:00',
       title: 'Tailscale Serve HTTPS & 24/7 Power Plan',
       shortTitle: 'HTTPS & Power',
       mobileLabel: 'HTTPS',
       subtitle: 'Private TLS domain without certbot + prevent host sleeping'
     },
     {
-      minute: 5,
-      timeEst: '05:00',
+      minute: 4,
+      timeEst: '04:00',
       title: 'Connect Mobile App (5G)',
       shortTitle: 'Mobile App 5G',
       mobileLabel: 'Mobile',
       subtitle: 'Nextcloud Mobile App automated background photo backup'
+    },
+    {
+      minute: 5,
+      timeEst: '00:00',
+      title: 'Controls',
+      shortTitle: 'Controls',
+      mobileLabel: 'Controls',
+      subtitle: 'Shutdown code, Retrieve code & Permanent delete code'
     }
   ];
 
@@ -522,14 +567,20 @@ powercfg -setactive SCHEME_CURRENT
 
 Write-Host "VaultGuide SFTP host firewall and power settings verified!" -ForegroundColor Green`;
 
-  // Command for Nextcloud Minute 2
-  const nextcloudDockerCmd = `docker run -d \`
+  // Command for Nextcloud Minute 2 (Reverse Proxy / Tailscale Serve Mode)
+  const nextcloudDockerCmd = `# 1. Remove any previous mastercontainer so re-running never conflicts
+docker rm -f nextcloud-aio-mastercontainer 2>$null
+
+# 2. Start Nextcloud AIO in Tailscale Serve (Reverse Proxy) mode
+docker run -d \`
   --sig-proxy=false \`
   --name nextcloud-aio-mastercontainer \`
   --restart always \`
-  -p 80:80 \`
   -p 8080:8080 \`
-  -p 8443:8443 \`
+  -e APACHE_PORT=11000 \`
+  -e APACHE_IP_BINDING=0.0.0.0 \`
+  -e SKIP_DOMAIN_VALIDATION=true \`
+  -e NEXTCLOUD_DATADIR="D:\\PersonalCloud" \`
   -v nextcloud_aio_mastercontainer:/mnt/docker-aio-config \`
   -v /var/run/docker.sock:/var/run/docker.sock:ro \`
   nextcloud/all-in-one:latest`;
@@ -538,9 +589,11 @@ Write-Host "VaultGuide SFTP host firewall and power settings verified!" -Foregro
   const nextcloudPowerShell = `# Run in PowerShell as Administrator:
 
 # 1. Expose Nextcloud over private Tailscale HTTPS (Zero public cert hassle)
-tailscale serve --bg https / http://localhost:11000
+# If Tailscale prints a login.tailscale.com/f/serve link, open it in your browser once.
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve --bg http://localhost:11000
 
-# 2. Allow incoming Tailscale traffic on AIO Admin (Port 8080)
+# 2. Clean up any existing rule first (prevents Error 183), then allow AIO Admin (Port 8080)
+Get-NetFirewallRule -Name "Allow_Nextcloud_AIO" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
 New-NetFirewallRule -Name "Allow_Nextcloud_AIO" \`
   -DisplayName "Nextcloud AIO Admin Interface" \`
   -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
@@ -630,7 +683,90 @@ powercfg /change monitor-timeout-ac 3
 
 Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3-minute normal mode!" -ForegroundColor Red`;
 
-  const renderControlsTab = (stepNum: number) => (
+  // Nextcloud AIO Controls commands (Docker Desktop + Tailscale Serve + Windows Power)
+  const ncShutdownCombinedCmd = `# 1. Stop Nextcloud AIO Docker containers
+$nc = docker ps --filter "name=nextcloud-aio" -q
+if ($nc) { docker stop $nc }
+
+# 2. Turn off Tailscale Serve HTTPS & disconnect mesh
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve --https=443 off 2>$null
+& "C:\\Program Files\\Tailscale\\tailscale.exe" down
+
+# 3. Restore Screen & Sleep Timeout to Normal Mode (3 Minutes)
+powercfg /change standby-timeout-ac 3
+powercfg /change monitor-timeout-ac 3
+
+Write-Host "Nextcloud AIO stopped, Tailscale disconnected & Screen Timeout set to 3-minute normal mode!" -ForegroundColor Green`;
+
+  const ncRetrieveCombinedCmd = `# 1. Start Nextcloud AIO Docker containers
+docker start nextcloud-aio-mastercontainer 2>$null
+$nc = docker ps -a --filter "name=nextcloud-aio" -q
+if ($nc) { docker start $nc }
+
+# 2. Reconnect Tailscale & restore HTTPS Serve proxy
+& "C:\\Program Files\\Tailscale\\tailscale.exe" up
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve --bg http://localhost:11000
+
+# 3. Restore Host 24/7 Power Mode (Never Sleep on AC)
+powercfg /change standby-timeout-ac 0
+powercfg /change monitor-timeout-ac 0
+
+Write-Host "Nextcloud AIO started, Tailscale Serve restored & Host 24/7 mode activated!" -ForegroundColor Green`;
+
+  const ncRestartCombinedCmd = `# 1. Restart Nextcloud AIO Docker containers
+$nc = docker ps --filter "name=nextcloud-aio" -q
+if ($nc) { docker restart $nc }
+
+# 2. Reset Tailscale Connection & re-apply HTTPS Serve
+& "C:\\Program Files\\Tailscale\\tailscale.exe" down
+& "C:\\Program Files\\Tailscale\\tailscale.exe" up --unattended
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve --bg http://localhost:11000
+
+# 3. Flush DNS Cache
+Clear-DnsClientCache
+ipconfig /flushdns
+
+Write-Host "Nextcloud AIO restarted, Tailscale Serve reset & DNS cache flushed!" -ForegroundColor Yellow`;
+
+  const ncStatusCombinedCmd = `# 1. Nextcloud AIO Container Status
+docker ps -a --filter "name=nextcloud-aio" --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"
+
+# 2. Tailscale Mesh & HTTPS Serve Status
+& "C:\\Program Files\\Tailscale\\tailscale.exe" status
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve status
+
+# 3. Test Local Ports 8080 (AIO Admin) & 11000 (Apache Proxy)
+Test-NetConnection -ComputerName 127.0.0.1 -Port 8080 -InformationLevel Detailed
+Test-NetConnection -ComputerName 127.0.0.1 -Port 11000 -InformationLevel Detailed`;
+
+  const ncPermanentDeleteCombinedCmd = `# 1. Remove Nextcloud AIO containers & config volume (keeps ${storagePath} files safe)
+$nc = docker ps -a --filter "name=nextcloud-aio" -q
+if ($nc) { docker rm -f $nc }
+docker volume rm nextcloud_aio_mastercontainer 2>$null
+
+# 2. Turn off Tailscale Serve & uninstall Tailscale
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve --https=443 off 2>$null
+& "C:\\Program Files\\Tailscale\\tailscale.exe" logout 2>$null
+Stop-Service -Name "Tailscale" -Force -ErrorAction SilentlyContinue
+taskkill /F /IM "tailscale*" /T 2>$null
+winget uninstall --id Tailscale.Tailscale --silent -h 2>$null
+
+# 3. Remove AIO firewall rule & restore Screen Timeout (3 Minutes)
+Get-NetFirewallRule -Name "Allow_Nextcloud_AIO" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
+powercfg /change standby-timeout-ac 3
+powercfg /change monitor-timeout-ac 3
+
+Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset to 3-minute normal mode! (${storagePath} was left intact.)" -ForegroundColor Red`;
+
+  const renderControlsTab = (stepNum: number) => {
+    const isNextcloud = engine === 'nextcloud';
+    const activeShutdownCmd = isNextcloud ? ncShutdownCombinedCmd : shutdownCombinedCmd;
+    const activeRetrieveCmd = isNextcloud ? ncRetrieveCombinedCmd : retrieveCombinedCmd;
+    const activeRestartCmd = isNextcloud ? ncRestartCombinedCmd : restartCombinedCmd;
+    const activeStatusCmd = isNextcloud ? ncStatusCombinedCmd : statusCombinedCmd;
+    const activeDeleteCmd = isNextcloud ? ncPermanentDeleteCombinedCmd : permanentDeleteCombinedCmd;
+
+    return (
     <div>
       <div className="flex flex-row items-center justify-between gap-2 min-[520px]:gap-3 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-5 min-[520px]:mb-6 text-left">
         <div className="min-w-0">
@@ -745,16 +881,20 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center gap-3 min-[520px]:gap-4">
             {/* Left: 3 steps stacked */}
             <div className="w-full min-[520px]:flex-1 space-y-2 text-xs min-w-0">
-              {/* 1. Stop FileZilla Server */}
+              {/* 1. Stop Server / Containers */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Stop FileZilla Server</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Stop Nextcloud AIO Containers' : 'Stop FileZilla Server'}
+                </span>
               </div>
 
               {/* 2. Disconnect Tailscale */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Disconnect Tailscale</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Disable Tailscale Serve & Disconnect' : 'Disconnect Tailscale'}
+                </span>
               </div>
 
               {/* 3. Screen Normal (3 Min) */}
@@ -775,7 +915,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             <div className="w-full min-[520px]:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
-                onClick={() => copyToClipboard(shutdownCombinedCmd, 'proc-shutdown-all')}
+                onClick={() => copyToClipboard(activeShutdownCmd, 'proc-shutdown-all')}
                 className="w-full min-[520px]:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 title="Copy all 3 shutdown commands into PowerShell"
               >
@@ -807,16 +947,20 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center gap-3 min-[520px]:gap-4">
             {/* Left: 3 steps stacked */}
             <div className="w-full min-[520px]:flex-1 space-y-2 text-xs min-w-0">
-              {/* 1. Start FileZilla Server */}
+              {/* 1. Start Server / Containers */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Start FileZilla Server</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Start Nextcloud AIO Containers' : 'Start FileZilla Server'}
+                </span>
               </div>
 
               {/* 2. Reconnect Tailscale */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Reconnect Tailscale (tailscale up)</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Reconnect Tailscale & HTTPS Serve' : 'Reconnect Tailscale (tailscale up)'}
+                </span>
               </div>
 
               {/* 3. Screen Time 24/7 Always-On */}
@@ -837,7 +981,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             <div className="w-full min-[520px]:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
-                onClick={() => copyToClipboard(retrieveCombinedCmd, 'proc-retrieve-all')}
+                onClick={() => copyToClipboard(activeRetrieveCmd, 'proc-retrieve-all')}
                 className="w-full min-[520px]:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 title="Copy all 3 retrieve commands into PowerShell"
               >
@@ -869,16 +1013,20 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center gap-3 min-[520px]:gap-4">
             {/* Left: 3 steps stacked */}
             <div className="w-full min-[520px]:flex-1 space-y-2 text-xs min-w-0">
-              {/* 1. Restart FileZilla Server */}
+              {/* 1. Restart Server / Containers */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Restart FileZilla Server</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Restart Nextcloud AIO Containers' : 'Restart FileZilla Server'}
+                </span>
               </div>
 
               {/* 2. Reset Tailscale Connection */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Reset Tailscale Connection</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Reset Tailscale & Re-apply HTTPS Serve' : 'Reset Tailscale Connection'}
+                </span>
               </div>
 
               {/* 3. Flush DNS Cache */}
@@ -899,7 +1047,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             <div className="w-full min-[520px]:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
-                onClick={() => copyToClipboard(restartCombinedCmd, 'proc-restart-all')}
+                onClick={() => copyToClipboard(activeRestartCmd, 'proc-restart-all')}
                 className="w-full min-[520px]:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 title="Copy all 3 restart commands into PowerShell"
               >
@@ -931,22 +1079,28 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center gap-3 min-[520px]:gap-4">
             {/* Left: 3 steps stacked */}
             <div className="w-full min-[520px]:flex-1 space-y-2 text-xs min-w-0">
-              {/* 1. FileZilla Service Status */}
+              {/* 1. Service / Container Status */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">FileZilla Service Status</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Nextcloud AIO Container Status' : 'FileZilla Service Status'}
+                </span>
               </div>
 
               {/* 2. Tailscale Mesh Status & IP Check */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Tailscale Mesh Status & IP Check</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Tailscale Mesh & HTTPS Serve Status' : 'Tailscale Mesh Status & IP Check'}
+                </span>
               </div>
 
-              {/* 3. Test TCP Port 22 SFTP Listener */}
+              {/* 3. Test Listener Port */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Test TCP Port 22 SFTP Listener</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Test Local Ports 8080 & 11000' : 'Test TCP Port 22 SFTP Listener'}
+                </span>
               </div>
             </div>
 
@@ -961,7 +1115,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             <div className="w-full min-[520px]:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
-                onClick={() => copyToClipboard(statusCombinedCmd, 'proc-status-all')}
+                onClick={() => copyToClipboard(activeStatusCmd, 'proc-status-all')}
                 className="w-full min-[520px]:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 title="Copy all 3 status diagnostic commands into PowerShell"
               >
@@ -993,22 +1147,28 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
           <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center gap-3 min-[520px]:gap-4">
             {/* Left: 3 steps stacked */}
             <div className="w-full min-[520px]:flex-1 space-y-2 text-xs min-w-0">
-              {/* 1. Tailscale Delete */}
+              {/* 1. Primary Remove */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Delete Tailscale (Uninstall)</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Remove Nextcloud AIO Containers & Volume' : 'Delete Tailscale (Uninstall)'}
+                </span>
               </div>
 
-              {/* 2. FileZilla Server Delete */}
+              {/* 2. Secondary Remove */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">2</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Delete FileZilla Server (Uninstall)</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Remove Tailscale Serve & Uninstall Tailscale' : 'Delete FileZilla Server (Uninstall)'}
+                </span>
               </div>
 
-              {/* 3. Screen time normal mode to 3 minutes */}
+              {/* 3. Cleanup & Screen Normal (3 Min) */}
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">3</span>
-                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">Screen Normal (3 Min)</span>
+                <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
+                  {isNextcloud ? 'Remove Firewall Rule & Screen Normal (3 Min)' : 'Screen Normal (3 Min)'}
+                </span>
               </div>
             </div>
 
@@ -1023,7 +1183,7 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             <div className="w-full min-[520px]:w-auto shrink-0 flex items-center justify-center">
               <button
                 type="button"
-                onClick={() => copyToClipboard(permanentDeleteCombinedCmd, 'proc-delete-all')}
+                onClick={() => copyToClipboard(activeDeleteCmd, 'proc-delete-all')}
                 className="w-full min-[520px]:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-slate-950 rounded-lg transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 title="Copy all 3 permanent deletion commands into PowerShell"
               >
@@ -1044,7 +1204,8 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
         </div>
       )}
     </div>
-  );
+    );
+  };
 
   return (
     <div 
@@ -1484,7 +1645,10 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
 
               <div className="relative group -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8">
                 <div className="flex items-center justify-between px-4 min-[520px]:px-6 lg:px-8 py-2.5 bg-slate-950 border-t border-slate-800 text-[11px] font-mono text-slate-400">
-                  <span>PowerShell (Administrator)</span>
+                  <span className="inline-flex items-center gap-2">
+                    <PowerShellLogo className="w-4 h-4 shrink-0" />
+                    <span>PowerShell (Administrator)</span>
+                  </span>
                   <button
                     onClick={() => copyToClipboard(sftpPowerShell, 'pwr-sftp')}
                     className="flex items-center gap-1 text-cyan-300 hover:text-white cursor-pointer"
@@ -1640,186 +1804,266 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
       {/* ========================================================================= */}
       {engine === 'nextcloud' && (
         <div className="p-4 min-[520px]:p-6 lg:p-8 bg-slate-900/70 rounded-2xl border border-slate-800 space-y-6 overflow-hidden">
-          {/* MINUTE 1 */}
+          {/* STEP 1: Install Prerequisites & Deploy Docker AIO (Merged) */}
           {activeMinute === 1 && (
             <div>
               <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
-                    1. Verify Docker Desktop + WSL2 & Tailscale Mesh IP
+                    1. Install Prerequisites &amp; Deploy Docker AIO
                   </h2>
                 </div>
               </div>
 
               <p className="text-xs text-slate-300 leading-relaxed -mx-1.5 min-[520px]:-mx-3 lg:-mx-5 mb-3 text-left">
-                Nextcloud All-in-One (AIO) runs under Docker with a WSL2 Linux backend. It gives you Google Photos facial recognition, camera roll synchronization, and web file browsing—all secured through your private Tailscale WireGuard mesh.
+                Install <strong>Docker Desktop (WSL2)</strong> and <strong>Tailscale</strong>, then launch Nextcloud AIO in reverse-proxy mode (<code className="text-cyan-300 font-mono">APACHE_PORT=11000</code>) bound to <code className="text-cyan-300 font-mono">{storagePath}</code>.
               </p>
 
-              <div className="px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 lg:px-8 lg:py-6 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 bg-slate-950 rounded-none border-t border-slate-800 shadow-none space-y-3 text-xs">
-                <div className="flex items-center justify-between">
+              <div className="space-y-4 text-xs">
+                <div className="p-4 min-[520px]:p-5 lg:p-6 bg-slate-950 rounded-2xl border border-slate-800 space-y-2.5">
                   <div className="font-bold text-white flex items-center gap-2">
-                    <Container className="w-4 h-4 text-cyan-400" />
-                    <span>Prerequisites Checklist:</span>
+                    <Container className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <span>Setup Checklist:</span>
                   </div>
+
+                  <ul className="space-y-2 text-slate-300 leading-relaxed">
+                    <li className="flex items-start gap-2">
+                      <span className="font-mono text-cyan-400 font-bold shrink-0">1.</span>
+                      <span>
+                        Download &amp; install <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:text-cyan-200 underline inline-flex items-center gap-0.5 font-medium">Docker Desktop for Windows <ExternalLink className="w-2.5 h-2.5" /></a> with <strong>Use the WSL 2 based engine</strong> enabled.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="font-mono text-cyan-400 font-bold shrink-0">2.</span>
+                      <span>
+                        Download &amp; install <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:text-cyan-200 underline inline-flex items-center gap-0.5 font-medium">Tailscale <ExternalLink className="w-2.5 h-2.5" /></a> on both Windows and your smartphone, signed into the <strong>same account</strong>.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="font-mono text-cyan-400 font-bold shrink-0">3.</span>
+                      <span>
+                        In <a href="https://login.tailscale.com/admin/dns" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:text-cyan-200 underline inline-flex items-center gap-0.5 font-medium">Tailscale Admin DNS settings <ExternalLink className="w-2.5 h-2.5" /></a>, confirm <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong> are ON.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="font-mono text-cyan-400 font-bold shrink-0">4.</span>
+                      <span>
+                        Confirm <code className="text-cyan-300 font-mono">wsl --status</code> shows Version <strong>2</strong>, and create folder <code className="text-cyan-300 font-mono">{storagePath}</code> on your drive.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="font-mono text-cyan-400 font-bold shrink-0">5.</span>
+                      <span>
+                        Run this command in <strong>PowerShell</strong> (with Docker Desktop running) to start Nextcloud AIO:
+                      </span>
+                    </li>
+                  </ul>
                 </div>
 
-                <ul className="space-y-2 text-slate-300">
-                  <li className="flex items-start gap-2">
-                    <span className="font-mono text-cyan-400">1.</span>
-                    <span>
-                      Download & install <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:text-cyan-200 underline inline-flex items-center gap-0.5 font-medium">Docker Desktop for Windows <ExternalLink className="w-2.5 h-2.5" /></a> with <strong>Use the WSL 2 based engine</strong> enabled.
+                {/* Full-width edge-to-edge terminal block for item 5 */}
+                <div className="relative group -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8">
+                  <div className="flex items-center justify-between px-4 min-[520px]:px-6 lg:px-8 py-2.5 bg-slate-950 border-t border-slate-800 text-[11px] font-mono text-slate-400">
+                    <span className="inline-flex items-center gap-2">
+                      <PowerShellLogo className="w-4 h-4 shrink-0" />
+                      <span>PowerShell (Docker CLI)</span>
                     </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-mono text-cyan-400">2.</span>
-                    <span>Ensure Tailscale is connected on both Windows and your smartphone.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-mono text-cyan-400">3.</span>
-                    <span>Verify in PowerShell: <code className="text-cyan-300 font-mono">wsl --status</code> returns Version 2.</span>
-                  </li>
-                </ul>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(nextcloudDockerCmd, 'docker-run')}
+                      className="flex items-center gap-1.5 text-cyan-300 hover:text-white cursor-pointer font-semibold"
+                    >
+                      {copiedId === 'docker-run' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedId === 'docker-run' ? 'Copied Command!' : 'Copy Docker Run'}</span>
+                    </button>
+                  </div>
+
+                  <pre className="w-full px-4 py-3.5 min-[520px]:px-6 lg:px-8 bg-slate-950 border-t border-slate-800 rounded-none font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
+                    {nextcloudDockerCmd}
+                  </pre>
+                </div>
               </div>
             </div>
           )}
 
-          {/* MINUTE 2 */}
+          {/* STEP 2: Log In & Submit Tailscale Domain */}
           {activeMinute === 2 && (
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
-                <div>
-                  <h2 className="text-xl font-bold text-white text-left">
-                    2. Deploy Nextcloud AIO Mastercontainer
-                  </h2>
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-300 leading-relaxed -mx-1.5 min-[520px]:-mx-3 lg:-mx-5 mb-3 text-left">
-                Run this single command in PowerShell or terminal. It pulls the official Nextcloud AIO supervisor image which manages database, Redis cache, and storage containers automatically.
-              </p>
-
-              <div className="relative group -mx-4 min-[520px]:-mx-6 lg:-mx-8">
-                <div className="flex items-center justify-between px-4 min-[520px]:px-6 lg:px-8 py-2.5 bg-slate-950 border-t border-slate-800 text-[11px] font-mono text-slate-400">
-                  <span>PowerShell / Command Prompt (Docker CLI)</span>
-                  <button
-                    onClick={() => copyToClipboard(nextcloudDockerCmd, 'docker-run')}
-                    className="flex items-center gap-1 text-cyan-300 hover:text-white cursor-pointer"
-                  >
-                    {copiedId === 'docker-run' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedId === 'docker-run' ? 'Copied Command!' : 'Copy Docker Run'}</span>
-                  </button>
-                </div>
-
-                <pre className="w-full px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 lg:px-8 lg:py-6 bg-slate-950 border-t border-slate-800 rounded-none font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
-                  {nextcloudDockerCmd}
-                </pre>
-              </div>
-
-              <div className="px-4 py-4 min-[520px]:px-6 min-[520px]:py-4 lg:px-8 lg:py-5 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 bg-slate-950 rounded-none border-t border-slate-800 shadow-none text-xs">
-                <div className="space-y-0.5">
-                  <span className="font-bold text-white block">Nextcloud AIO Admin Interface:</span>
-                  <span className="text-slate-400">
-                    Once the container starts, open in your browser: <code className="text-cyan-300 font-mono">https://localhost:8080</code>
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* MINUTE 3 */}
-          {activeMinute === 3 && (
             <div>
               <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
-                    3. Save Master Passphrase & Mount D:\PersonalCloud
+                    2. Log In &amp; Submit Your Tailscale Domain
                   </h2>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 min-[520px]:grid-cols-2 gap-2 p-2 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 text-xs">
-                {/* Master passphrase card */}
-                <div className="p-4 min-[520px]:p-5 lg:p-6 bg-slate-950 rounded-lg border border-slate-800 shadow-none space-y-3">
-                  <div className="font-bold text-white flex items-center gap-2">
-                    <Key className="w-4 h-4 text-amber-400" />
-                    <span>AIO Admin Setup Passphrase:</span>
+              <p className="text-xs text-slate-300 leading-relaxed -mx-1.5 min-[520px]:-mx-3 lg:-mx-5 mb-3 text-left">
+                Wait ~15 seconds after Step 1, then open{' '}
+                <a
+                  href="https://localhost:8080"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-300 hover:text-cyan-200 underline inline-flex items-center gap-0.5 font-medium"
+                >
+                  https://localhost:8080
+                  <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                </a>{' '}
+                in your browser and accept the local self-signed certificate warning (<em>Advanced → Proceed</em>). Then complete the two cards below:
+              </p>
+
+              <div className="space-y-3 text-xs">
+                <div className="grid grid-cols-1 min-[520px]:grid-cols-2 gap-3">
+                  {/* Part 1: AIO Login Passphrase */}
+                  <div className="p-4 min-[520px]:p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2.5 flex flex-col">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-white flex items-center gap-2">
+                        <Key className="w-4 h-4 text-amber-400 shrink-0" />
+                        <span>1. AIO Login Passphrase</span>
+                      </div>
+                      <span className="text-[10px] font-mono font-semibold text-amber-300 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-full shrink-0">
+                        PowerShell → Browser
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-semibold text-amber-300 block">
+                        Run in PowerShell:
+                      </span>
+                      <div className="p-2 bg-slate-900 rounded-xl border border-slate-800 font-mono text-[11px] text-amber-300 flex justify-between items-start gap-2">
+                        <code className="no-box !bg-transparent !border-0 !p-0 !shadow-none !rounded-none break-all leading-relaxed select-all">
+                          docker exec nextcloud-aio-mastercontainer grep -w password /mnt/docker-aio-config/data/configuration.json
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyToClipboard(
+                              'docker exec nextcloud-aio-mastercontainer grep -w password /mnt/docker-aio-config/data/configuration.json',
+                              'aio-pass'
+                            )
+                          }
+                          className="p-1 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                          title="Copy PowerShell command"
+                        >
+                          {copiedId === 'aio-pass' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-slate-400 leading-relaxed">
+                      <strong className="text-slate-200">Then in browser:</strong> Nextcloud AIO auto-generates a unique 8-word passphrase—paste <strong>only those 8 words</strong> printed after <code className="text-slate-300">&quot;password&quot;:</code> (not the command, no quotes) into{' '}
+                      <a
+                        href="https://localhost:8080/login"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-cyan-300 hover:text-cyan-200 underline inline-flex items-center gap-0.5 font-medium"
+                      >
+                        https://localhost:8080/login
+                        <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                      </a>.
+                    </p>
                   </div>
 
-                  <p className="text-slate-400">
-                    When opening <code className="text-slate-200">https://localhost:8080</code>, AIO displays a master password. Copy and save it securely:
-                  </p>
+                  {/* Part 2: Submit Tailscale Domain */}
+                  <div className="p-4 min-[520px]:p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2.5 flex flex-col">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-white flex items-center gap-2">
+                        <HardDrive className="w-4 h-4 text-cyan-400 shrink-0" />
+                        <span>2. Submit Tailscale Domain</span>
+                      </div>
+                      <span className="text-[10px] font-mono font-semibold text-cyan-300 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-full shrink-0">
+                        PowerShell → Browser
+                      </span>
+                    </div>
 
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 font-mono text-[11px] text-amber-300 flex justify-between items-center">
-                    <span className="truncate">{passphrase}</span>
-                    <button
-                      onClick={() => copyToClipboard(passphrase, 'aio-pass')}
-                      className="p-1 text-slate-400 hover:text-white"
-                    >
-                      {copiedId === 'aio-pass' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    </button>
+                    <p className="text-slate-400 leading-relaxed">
+                      Skip <em>&ldquo;Restore former AIO instance from backup&rdquo;</em>. Do <strong>not</strong> type commands into the browser domain box.
+                    </p>
+
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-semibold text-cyan-300 block">
+                        Run in PowerShell to print your domain:
+                      </span>
+                      <div className="p-2 bg-slate-900 rounded-xl border border-slate-800 font-mono text-[11px] text-cyan-300 flex justify-between items-start gap-2">
+                        <code className="no-box !bg-transparent !border-0 !p-0 !shadow-none !rounded-none break-all leading-relaxed select-all">
+                          &amp; &quot;C:\Program Files\Tailscale\tailscale.exe&quot; status --self --json | ConvertFrom-Json | ForEach-Object &#123; $_.Self.DNSName.TrimEnd(&apos;.&apos;) &#125;
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyToClipboard(
+                              `& "C:\\Program Files\\Tailscale\\tailscale.exe" status --self --json | ConvertFrom-Json | ForEach-Object { $_.Self.DNSName.TrimEnd('.') }`,
+                              'aio-ts-domain'
+                            )
+                          }
+                          className="p-1 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                          title="Copy PowerShell command to get your Tailscale MagicDNS domain"
+                        >
+                          {copiedId === 'aio-ts-domain' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="tailnet-domain-input" className="text-[11px] font-semibold text-slate-200 block">
+                        Save <code className="text-cyan-300">.ts.net</code> domain (optional preview for Step 4):
+                      </label>
+                      <input
+                        id="tailnet-domain-input"
+                        type="text"
+                        value={tailnetDomain}
+                        onChange={(e) => setTailnetDomain(e.target.value.trim())}
+                        placeholder="your-laptop.your-tailnet.ts.net"
+                        className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-xl font-mono text-[11px] text-cyan-300 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70"
+                      />
+                      <span className="text-[11px] text-slate-400 block leading-relaxed">
+                        Paste under <strong>New AIO instance</strong> → <strong>Submit domain</strong>. Data folder <code className="text-slate-200">{storagePath}</code> is set in Step 1.
+                      </span>
+                    </div>
                   </div>
-
-                  <span className="text-[11px] text-slate-500 block">
-                    Needed to access container management in the future.
-                  </span>
                 </div>
 
-                {/* Host partition datadir card */}
-                <div className="p-4 min-[520px]:p-5 lg:p-6 bg-slate-950 rounded-lg border border-slate-800 shadow-none space-y-3">
-                  <div className="font-bold text-white flex items-center gap-2">
-                    <HardDrive className="w-4 h-4 text-cyan-400" />
-                    <span>Set Host Storage Directory (Datadir):</span>
-                  </div>
-
-                  <p className="text-slate-400">
-                    In the AIO setup form, enter your dedicated Windows partition to keep data on your hard drive:
-                  </p>
-
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 font-mono text-xs text-cyan-300 flex justify-between items-center">
-                    <span>{storagePath}</span>
-                    <span className="text-slate-500 text-[10px]">Host Partition</span>
-                  </div>
-
-                  {/* Addon modules check */}
-                  <div className="space-y-1 pt-1">
-                    <span className="text-slate-400 text-[11px] font-semibold block">Recommended Addons:</span>
-                    <div className="flex flex-wrap gap-2 text-[11px] text-slate-300">
-                      <label className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800 cursor-pointer">
-                        <input type="checkbox" checked={memoriesEnabled} onChange={e => setMemoriesEnabled(e.target.checked)} className="accent-cyan-400" />
-                        <span>Memories (Photos)</span>
-                      </label>
-                      <label className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800 cursor-pointer">
-                        <input type="checkbox" checked={borgBackupEnabled} onChange={e => setBorgBackupEnabled(e.target.checked)} className="accent-cyan-400" />
-                        <span>BorgBackup (3-2-1)</span>
-                      </label>
-                    </div>
+                {/* Compact Addons Strip */}
+                <div className="px-1 pt-0.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-slate-400 text-[11px] font-semibold">Recommended addons to enable inside AIO:</span>
+                  <div className="flex flex-wrap gap-2 text-[11px] text-slate-300">
+                    <label className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 cursor-pointer">
+                      <input type="checkbox" checked={memoriesEnabled} onChange={e => setMemoriesEnabled(e.target.checked)} className="accent-cyan-400" />
+                      <span>Memories (Photos)</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 cursor-pointer">
+                      <input type="checkbox" checked={borgBackupEnabled} onChange={e => setBorgBackupEnabled(e.target.checked)} className="accent-cyan-400" />
+                      <span>BorgBackup (3-2-1)</span>
+                    </label>
                   </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* MINUTE 4 */}
-          {activeMinute === 4 && (
+          {/* STEP 3: Tailscale Serve HTTPS & 24/7 Power Plan */}
+          {activeMinute === 3 && (
             <div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
-                    4. Tailscale Serve HTTPS & 24/7 Host Power Plan
+                    3. Tailscale Serve HTTPS &amp; 24/7 Host Power Plan
                   </h2>
                 </div>
               </div>
 
               <p className="text-xs text-slate-300 leading-relaxed -mx-1.5 min-[520px]:-mx-3 lg:-mx-5 mb-3 text-left">
-                By running <code className="text-cyan-300 font-mono">tailscale serve https</code>, your machine gets an automated valid HTTPS certificate on your Tailscale MagicDNS name (e.g. <code className="text-slate-200">https://vault-host.tailnet.ts.net</code>). <strong>No public domain purchase or port 80/443 router forwarding is needed!</strong>
+                Right-click PowerShell and choose <strong>Run as Administrator</strong>. Running <code className="text-cyan-300 font-mono">tailscale serve --bg http://localhost:11000</code> gives your server a valid private HTTPS certificate at <code className="text-slate-200">https://{tailnetDomain || 'your-laptop.tailnet.ts.net'}</code> with zero router port forwarding. If Tailscale prints a <code className="text-slate-300">login.tailscale.com/f/serve</code> URL, open it in your <strong>browser</strong> once to approve.
               </p>
 
               <div className="relative group -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8">
                 <div className="flex items-center justify-between px-4 min-[520px]:px-6 lg:px-8 py-2.5 bg-slate-950 border-t border-slate-800 text-[11px] font-mono text-slate-400">
-                  <span>PowerShell (Administrator)</span>
+                  <span className="inline-flex items-center gap-2">
+                    <PowerShellLogo className="w-4 h-4 shrink-0" />
+                    <span>PowerShell (Run as Administrator)</span>
+                  </span>
                   <button
+                    type="button"
                     onClick={() => copyToClipboard(nextcloudPowerShell, 'pwr-nc')}
-                    className="flex items-center gap-1 text-cyan-300 hover:text-white cursor-pointer"
+                    className="flex items-center gap-1.5 text-cyan-300 hover:text-white cursor-pointer font-semibold"
                   >
                     {copiedId === 'pwr-nc' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId === 'pwr-nc' ? 'Copied to Clipboard!' : 'Copy'}</span>
@@ -1833,18 +2077,18 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
             </div>
           )}
 
-          {/* MINUTE 5 */}
-          {activeMinute === 5 && (
+          {/* STEP 4: Connect Nextcloud Mobile App (5G) */}
+          {activeMinute === 4 && (
             <div>
               <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
                 <div>
                   <h2 className="text-xl font-bold text-white text-left">
-                    5. Connect Nextcloud Mobile App (5G)
+                    4. Connect Nextcloud Mobile App (5G)
                   </h2>
                 </div>
               </div>
 
-              <div className={`px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 lg:px-8 lg:py-6 -mx-4 min-[520px]:-mx-6 lg:-mx-8 bg-slate-950 rounded-none border-t border-slate-800 shadow-none space-y-4 text-xs ${completedMinutes.includes(5) ? 'border-b' : '-mb-4 min-[520px]:-mb-6 lg:-mb-8'}`}>
+              <div className={`px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 lg:px-8 lg:py-6 -mx-4 min-[520px]:-mx-6 lg:-mx-8 bg-slate-950 rounded-none border-t border-slate-800 shadow-none space-y-4 text-xs ${completedMinutes.includes(4) ? 'border-b' : '-mb-4 min-[520px]:-mb-6 lg:-mb-8'}`}>
                 <div className="flex flex-col min-[520px]:flex-row items-start min-[520px]:items-center justify-between gap-2.5">
                   <div className="font-bold text-white flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-cyan-400 shrink-0" />
@@ -1852,7 +2096,8 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
-                      onClick={() => markMinuteCompleted(5)}
+                      type="button"
+                      onClick={() => markMinuteCompleted(4)}
                       className="px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded transition-colors cursor-pointer"
                     >
                       Confirm Mobile Connected ✓
@@ -1861,41 +2106,44 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
                 </div>
 
                 <div className="grid grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-[11px]">
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
-                    <span className="text-slate-400 text-[10px]">Server Address:</span>
-                    <span className="text-cyan-300 font-bold text-xs mt-1">https://{tailscaleIp}</span>
+                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                    <span className="text-slate-400 text-[10px]">Server Address (HTTPS):</span>
+                    <span className="text-cyan-300 font-bold text-[11px] break-all">
+                      https://{tailnetDomain || 'your-laptop.tailnet.ts.net'}
+                    </span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
-                    <span className="text-slate-400 text-[10px]">Tailnet MagicDNS:</span>
-                    <span className="text-slate-300 text-xs mt-1">https://vault-host.tailnet.ts.net</span>
+                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                    <span className="text-slate-400 text-[10px]">TLS / VPN Mode:</span>
+                    <span className="text-slate-200 font-semibold text-xs">Tailscale Serve (Auto TLS)</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
-                    <span className="text-slate-400 text-[10px]">Username:</span>
-                    <span className="text-emerald-300 font-bold text-xs mt-1">admin</span>
+                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                    <span className="text-slate-400 text-[10px]">Login Account:</span>
+                    <span className="text-emerald-300 font-bold text-xs">admin (from AIO setup)</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
-                    <span className="text-slate-400 text-[10px]">Target Drive:</span>
-                    <span className="text-white font-bold text-xs mt-1">{storagePath}</span>
+                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                    <span className="text-slate-400 text-[10px]">Host Storage Drive:</span>
+                    <span className="text-white font-bold text-xs">{storagePath}</span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-400">
-                  In the app settings, turn on <strong>Auto-upload &gt; Camera</strong> to automatically backup phone photos over 5G.
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Keep <strong>Tailscale ON</strong> on your phone before logging in (use your <code className="text-cyan-300">.ts.net</code> domain, not the raw IP, so HTTPS validates cleanly). After sign-in, open <strong>Auto-upload → Camera</strong> to back up photos automatically over 5G.
                 </p>
               </div>
 
-              {completedMinutes.includes(5) && (
+              {completedMinutes.includes(4) && (
                 <div className="mt-4 p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-xl text-center space-y-2">
                   <div className="inline-flex items-center gap-2 text-emerald-300 font-bold text-sm">
                     <ShieldCheck className="w-5 h-5 text-emerald-400" />
                     <span>5-Minute Nextcloud AIO Stack Setup Complete!</span>
                   </div>
                   <p className="text-xs text-slate-300 max-w-lg mx-auto">
-                    Your personal Google Drive & Google Photos alternative is active. All data lives on your local partition <code className="text-cyan-300">{storagePath}</code> with private Tailscale HTTPS encryption.
+                    Your personal Google Drive &amp; Google Photos alternative is active. All data lives on your local partition <code className="text-cyan-300">{storagePath}</code> with private Tailscale HTTPS encryption.
                   </p>
                   <div className="flex justify-center gap-2 pt-1">
                     {onOpenRunbookExport && (
                       <button
+                        type="button"
                         onClick={onOpenRunbookExport}
                         className="px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded transition-colors cursor-pointer"
                       >
@@ -1907,6 +2155,9 @@ Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3
               )}
             </div>
           )}
+
+          {/* STEP 5: Controls */}
+          {activeMinute === 5 && renderControlsTab(5)}
         </div>
       )}
 

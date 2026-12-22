@@ -32,11 +32,11 @@ const SFTP_STEP_SLUGS: Record<number, string> = {
 };
 
 const NEXTCLOUD_STEP_SLUGS: Record<number, string> = {
-  1: 'wsl2-tailscale',
-  2: 'deploy-docker-aio',
-  3: 'passphrase-disk',
-  4: 'https-power',
-  5: 'mobile-app-5g'
+  1: 'install-deploy',
+  2: 'passphrase-disk',
+  3: 'https-power',
+  4: 'mobile-app-5g',
+  5: 'controls'
 };
 
 const BACKUP_SCENARIO_SLUGS: Record<BackupScenarioTab, string> = {
