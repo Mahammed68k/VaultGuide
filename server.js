@@ -9,12 +9,31 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static files from production build directory
-app.use(express.static(path.join(__dirname, 'dist')));
+const distDir = path.join(__dirname, 'dist');
+const assetsDir = path.join(distDir, 'assets');
+
+// Serve static files with cache headers matching Vite hashed builds:
+// - HTML always revalidates so users receive new deploys immediately
+// - Hashed /assets/* bundles cache for 1 year as immutable
+// - Unhashed public media (images, icons, videos) cache for 1 day
+app.use(
+  express.static(distDir, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (filePath.startsWith(assetsDir + path.sep)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
+    },
+  })
+);
 
 // SPA fallback for all HTML navigation requests
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(distDir, 'index.html'));
 });
 
 app.listen(PORT, '0.0.0.0', () => {
