@@ -192,7 +192,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       minute: 4,
       timeEst: '04:00',
       title: 'Connect Mobile Phone (5G)',
-      shortTitle: 'Mobile Client 5G',
+      shortTitle: 'Mobile Client',
       mobileLabel: 'Mobile',
       subtitle: 'CX File Explorer remote streaming & access'
     },
@@ -228,7 +228,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       minute: 3,
       timeEst: '03:00',
       title: 'Tailscale Serve HTTPS & 24/7 Power Plan',
-      shortTitle: 'HTTPS & Power',
+      shortTitle: 'Firewall & Power',
       mobileLabel: 'HTTPS',
       subtitle: 'Private TLS domain without certbot + prevent host sleeping'
     },
@@ -236,7 +236,7 @@ export const GettingStartedOnboarding: React.FC<GettingStartedOnboardingProps> =
       minute: 4,
       timeEst: '04:00',
       title: 'Connect Mobile App (5G)',
-      shortTitle: 'Mobile App 5G',
+      shortTitle: 'Mobile App',
       mobileLabel: 'Mobile',
       subtitle: 'Nextcloud Mobile App automated background photo backup'
     },
@@ -567,23 +567,44 @@ powercfg -setactive SCHEME_CURRENT
 
 Write-Host "VaultGuide SFTP host firewall and power settings verified!" -ForegroundColor Green`;
 
-  // Command for Nextcloud Minute 2 (Reverse Proxy / Tailscale Serve Mode)
-  const nextcloudDockerCmd = `# 1. Remove any previous mastercontainer so re-running never conflicts
-docker rm -f nextcloud-aio-mastercontainer 2>$null
+  // Command for Nextcloud Step 1 (Reverse Proxy / Tailscale Serve Mode)
+  const wslStoragePath = (() => {
+    const match = /^([a-zA-Z]):\\(.*)$/.exec(storagePath.trim());
+    if (!match) return storagePath;
+    return `/run/desktop/mnt/host/${match[1].toLowerCase()}/${match[2].replace(/\\/g, '/').replace(/^\/+/, '')}`;
+  })();
 
-# 2. Start Nextcloud AIO in Tailscale Serve (Reverse Proxy) mode
-docker run -d \`
-  --sig-proxy=false \`
-  --name nextcloud-aio-mastercontainer \`
-  --restart always \`
-  -p 8080:8080 \`
-  -e APACHE_PORT=11000 \`
-  -e APACHE_IP_BINDING=0.0.0.0 \`
-  -e SKIP_DOMAIN_VALIDATION=true \`
-  -e NEXTCLOUD_DATADIR="D:\\PersonalCloud" \`
-  -v nextcloud_aio_mastercontainer:/mnt/docker-aio-config \`
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \`
-  nextcloud/all-in-one:latest`;
+  const nextcloudDockerCmd = `# 1. Check WSL 2 & verify Docker Desktop is running
+wsl --status
+docker info 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "Open Docker Desktop and wait for 'Engine running', then re-run this script." -ForegroundColor Yellow
+} else {
+  # 2. Auto-create storage folder on Windows (safe if it already exists)
+  New-Item -ItemType Directory -Force -Path "${storagePath}" | Out-Null
+
+  # 3. Remove any previous mastercontainer so re-running never conflicts
+  docker rm -f nextcloud-aio-mastercontainer 2>$null
+
+  # 4. Start Nextcloud AIO in Tailscale Serve mode (using WSL2 mount path for Windows)
+  docker run -d \`
+    --init \`
+    --sig-proxy=false \`
+    --name nextcloud-aio-mastercontainer \`
+    --restart always \`
+    -p 8080:8080 \`
+    -e APACHE_PORT=11000 \`
+    -e APACHE_IP_BINDING=0.0.0.0 \`
+    -e SKIP_DOMAIN_VALIDATION=true \`
+    -e NEXTCLOUD_DATADIR="${wslStoragePath}" \`
+    -v nextcloud_aio_mastercontainer:/mnt/docker-aio-config \`
+    -v /var/run/docker.sock:/var/run/docker.sock:ro \`
+    nextcloud/all-in-one:latest
+
+  # 5. Wait 5 seconds & confirm status says 'Up' (not 'Restarting')
+  Start-Sleep -Seconds 5
+  docker ps --filter "name=nextcloud-aio-mastercontainer"
+}`;
 
   // Script for Nextcloud Minute 4
   const nextcloudPowerShell = `# Run in PowerShell as Administrator:
@@ -684,9 +705,14 @@ powercfg /change monitor-timeout-ac 3
 Write-Host "Tailscale uninstalled, FileZilla removed & Screen Timeout reset to 3-minute normal mode!" -ForegroundColor Red`;
 
   // Nextcloud AIO Controls commands (Docker Desktop + Tailscale Serve + Windows Power)
-  const ncShutdownCombinedCmd = `# 1. Stop Nextcloud AIO Docker containers
-$nc = docker ps --filter "name=nextcloud-aio" -q
-if ($nc) { docker stop $nc }
+  const ncShutdownCombinedCmd = `# 1. Stop Nextcloud AIO Docker containers (skip cleanly if Docker Desktop is off)
+docker info 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) {
+  $nc = docker ps --filter "name=nextcloud-aio" -q
+  if ($nc) { docker stop $nc }
+} else {
+  Write-Host "Docker Desktop is not running — containers are already stopped." -ForegroundColor Yellow
+}
 
 # 2. Turn off Tailscale Serve HTTPS & disconnect mesh
 & "C:\\Program Files\\Tailscale\\tailscale.exe" serve --https=443 off 2>$null
@@ -696,12 +722,19 @@ if ($nc) { docker stop $nc }
 powercfg /change standby-timeout-ac 3
 powercfg /change monitor-timeout-ac 3
 
-Write-Host "Nextcloud AIO stopped, Tailscale disconnected & Screen Timeout set to 3-minute normal mode!" -ForegroundColor Green`;
+Write-Host "Nextcloud AIO stopped, Tailscale disconnected & Screen Timeout set to 3-minute normal mode!" -ForegroundColor Green
+# Verify disconnected state (note: status --json still caches your .ts.net name even when stopped)
+& "C:\\Program Files\\Tailscale\\tailscale.exe" status`;
 
   const ncRetrieveCombinedCmd = `# 1. Start Nextcloud AIO Docker containers
-docker start nextcloud-aio-mastercontainer 2>$null
-$nc = docker ps -a --filter "name=nextcloud-aio" -q
-if ($nc) { docker start $nc }
+docker info 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) {
+  docker start nextcloud-aio-mastercontainer 2>$null
+  $nc = docker ps -a --filter "name=nextcloud-aio" -q
+  if ($nc) { docker start $nc }
+} else {
+  Write-Host "Docker Desktop is not running — launch Docker Desktop first, then re-run this script." -ForegroundColor Yellow
+}
 
 # 2. Reconnect Tailscale & restore HTTPS Serve proxy
 & "C:\\Program Files\\Tailscale\\tailscale.exe" up
@@ -714,8 +747,13 @@ powercfg /change monitor-timeout-ac 0
 Write-Host "Nextcloud AIO started, Tailscale Serve restored & Host 24/7 mode activated!" -ForegroundColor Green`;
 
   const ncRestartCombinedCmd = `# 1. Restart Nextcloud AIO Docker containers
-$nc = docker ps --filter "name=nextcloud-aio" -q
-if ($nc) { docker restart $nc }
+docker info 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) {
+  $nc = docker ps --filter "name=nextcloud-aio" -q
+  if ($nc) { docker restart $nc }
+} else {
+  Write-Host "Docker Desktop is not running — launch Docker Desktop first to restart containers." -ForegroundColor Yellow
+}
 
 # 2. Reset Tailscale Connection & re-apply HTTPS Serve
 & "C:\\Program Files\\Tailscale\\tailscale.exe" down
@@ -729,34 +767,51 @@ ipconfig /flushdns
 Write-Host "Nextcloud AIO restarted, Tailscale Serve reset & DNS cache flushed!" -ForegroundColor Yellow`;
 
   const ncStatusCombinedCmd = `# 1. Nextcloud AIO Container Status
-docker ps -a --filter "name=nextcloud-aio" --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"
+docker info 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) {
+  docker ps -a --filter "name=nextcloud-aio" --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"
+} else {
+  Write-Host "Docker Desktop is not running (Nextcloud AIO containers are stopped)." -ForegroundColor Yellow
+}
 
-# 2. Tailscale Mesh & HTTPS Serve Status
+# 2. Tailscale Mesh & HTTPS Serve Status (shows 'Tailscale is stopped.' when shut down)
 & "C:\\Program Files\\Tailscale\\tailscale.exe" status
-& "C:\\Program Files\\Tailscale\\tailscale.exe" serve status
+& "C:\\Program Files\\Tailscale\\tailscale.exe" serve status 2>$null
 
 # 3. Test Local Ports 8080 (AIO Admin) & 11000 (Apache Proxy)
 Test-NetConnection -ComputerName 127.0.0.1 -Port 8080 -InformationLevel Detailed
 Test-NetConnection -ComputerName 127.0.0.1 -Port 11000 -InformationLevel Detailed`;
 
   const ncPermanentDeleteCombinedCmd = `# 1. Remove Nextcloud AIO containers & config volume (keeps ${storagePath} files safe)
-$nc = docker ps -a --filter "name=nextcloud-aio" -q
-if ($nc) { docker rm -f $nc }
-docker volume rm nextcloud_aio_mastercontainer 2>$null
+docker info 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) {
+  $nc = docker ps -a --filter "name=nextcloud-aio" -q
+  if ($nc) { docker rm -f $nc }
+  docker volume rm nextcloud_aio_mastercontainer 2>$null
+} else {
+  Write-Host "Docker Desktop is not running — skipping container/volume removal." -ForegroundColor Yellow
+}
 
-# 2. Turn off Tailscale Serve & uninstall Tailscale
-& "C:\\Program Files\\Tailscale\\tailscale.exe" serve --https=443 off 2>$null
-& "C:\\Program Files\\Tailscale\\tailscale.exe" logout 2>$null
+# 2. Stop & uninstall Docker Desktop
+Stop-Service -Name "com.docker.service" -Force -ErrorAction SilentlyContinue
+taskkill /F /IM "Docker Desktop*" /T 2>$null
+winget uninstall --id Docker.DockerDesktop --silent -h 2>$null
+
+# 3. Turn off Tailscale Serve & uninstall Tailscale (skip cleanly if already removed)
+if (Test-Path "C:\\Program Files\\Tailscale\\tailscale.exe") {
+  & "C:\\Program Files\\Tailscale\\tailscale.exe" serve --https=443 off 2>$null
+  & "C:\\Program Files\\Tailscale\\tailscale.exe" logout 2>$null
+}
 Stop-Service -Name "Tailscale" -Force -ErrorAction SilentlyContinue
 taskkill /F /IM "tailscale*" /T 2>$null
 winget uninstall --id Tailscale.Tailscale --silent -h 2>$null
 
-# 3. Remove AIO firewall rule & restore Screen Timeout (3 Minutes)
+# 4. Remove AIO firewall rule & restore Screen Timeout (3 Minutes)
 Get-NetFirewallRule -Name "Allow_Nextcloud_AIO" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
 powercfg /change standby-timeout-ac 3
 powercfg /change monitor-timeout-ac 3
 
-Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset to 3-minute normal mode! (${storagePath} was left intact.)" -ForegroundColor Red`;
+Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Screen Timeout reset to 3-minute normal mode! (${storagePath} was left intact.)" -ForegroundColor Red`;
 
   const renderControlsTab = (stepNum: number) => {
     const isNextcloud = engine === 'nextcloud';
@@ -1151,7 +1206,7 @@ Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset 
               <div className="flex items-center gap-2.5 bg-slate-900/60 px-3 py-2.5 min-[520px]:py-2 rounded-lg border border-slate-800/80">
                 <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] flex items-center justify-center shrink-0 font-bold border border-cyan-500/40">1</span>
                 <span className="text-slate-200 font-medium min-[520px]:truncate leading-snug">
-                  {isNextcloud ? 'Remove Nextcloud AIO Containers & Volume' : 'Delete Tailscale (Uninstall)'}
+                  {isNextcloud ? 'Remove Nextcloud AIO & Uninstall Docker Desktop' : 'Delete Tailscale (Uninstall)'}
                 </span>
               </div>
 
@@ -1848,13 +1903,7 @@ Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset 
                     <li className="flex items-start gap-2">
                       <span className="font-mono text-cyan-400 font-bold shrink-0">4.</span>
                       <span>
-                        Confirm <code className="text-cyan-300 font-mono">wsl --status</code> shows Version <strong>2</strong>, and create folder <code className="text-cyan-300 font-mono">{storagePath}</code> on your drive.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="font-mono text-cyan-400 font-bold shrink-0">5.</span>
-                      <span>
-                        Run this command in <strong>PowerShell</strong> (with Docker Desktop running) to start Nextcloud AIO:
+                        Run this command in <strong>PowerShell</strong> (with Docker Desktop running):
                       </span>
                     </li>
                   </ul>
@@ -1974,10 +2023,6 @@ Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset 
                       </span>
                     </div>
 
-                    <p className="text-slate-400 leading-relaxed">
-                      Skip <em>&ldquo;Restore former AIO instance from backup&rdquo;</em>. Do <strong>not</strong> type commands into the browser domain box.
-                    </p>
-
                     <div className="space-y-1">
                       <span className="text-[11px] font-semibold text-cyan-300 block">
                         Run in PowerShell to print your domain:
@@ -2002,9 +2047,12 @@ Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset 
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <label htmlFor="tailnet-domain-input" className="text-[11px] font-semibold text-slate-200 block">
-                        Save <code className="text-cyan-300">.ts.net</code> domain (optional preview for Step 4):
+                    <div className="space-y-1.5">
+                      <span className="text-[11px] text-slate-400 block leading-relaxed">
+                        <strong className="text-slate-200">Then in browser:</strong> Paste that domain under <strong>New AIO instance</strong> → <strong>Submit domain</strong>. Storage folder <code className="text-slate-200">{storagePath}</code> is created automatically in Step 1.
+                      </span>
+                      <label htmlFor="tailnet-domain-input" className="text-[11px] font-semibold text-slate-200 block pt-0.5">
+                        Save <code className="text-cyan-300">.ts.net</code> domain here (updates Steps 3 &amp; 4):
                       </label>
                       <input
                         id="tailnet-domain-input"
@@ -2014,9 +2062,6 @@ Write-Host "Nextcloud AIO removed, Tailscale uninstalled & Screen Timeout reset 
                         placeholder="your-laptop.your-tailnet.ts.net"
                         className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-xl font-mono text-[11px] text-cyan-300 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70"
                       />
-                      <span className="text-[11px] text-slate-400 block leading-relaxed">
-                        Paste under <strong>New AIO instance</strong> → <strong>Submit domain</strong>. Data folder <code className="text-slate-200">{storagePath}</code> is set in Step 1.
-                      </span>
                     </div>
                   </div>
                 </div>

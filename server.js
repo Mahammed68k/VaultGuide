@@ -1,3 +1,4 @@
+// Express production server for static Vite build with SPA routing fallback
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -1,3 +1,4 @@
+# Build outputs, dependencies, logs, and local env files
 node_modules/
 build/
 dist/
