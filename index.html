@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VaultGuide: Self-Hosted Private Cloud & SFTP Stack</title>
     <meta name="description" content="Interactive configuration workbench, architecture visualizer, and deployment guide for self-hosted private cloud and SFTP over Tailscale." />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#fcf8f3" />
     <link rel="canonical" href="https://vaultguide.ai.studio/" />
     <meta property="og:site_name" content="VaultGuide" />
@@ -36,6 +37,38 @@
           "price": "0",
           "priceCurrency": "USD"
         }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the difference between Direct SFTP and Nextcloud AIO in VaultGuide?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Direct SFTP (via FileZilla Server) is lightweight and ideal for manual access to folders on your Windows C: or D: drive. Nextcloud AIO (via Docker Desktop WSL2) adds a full Google Drive and Google Photos alternative with automatic mobile camera backup, a photo timeline, version history, and browser sharing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Tailscale allow remote access without opening router ports?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tailscale builds a private encrypted WireGuard mesh network between your laptop and phone using outbound connections and NAT traversal, with DERP relay fallback if needed. Only devices signed into your tailnet can reach your server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where are my self-hosted files stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your files remain locally on your own Windows drive (such as D:\\PersonalCloud for Nextcloud AIO or any mounted folder in FileZilla Server) and are not stored on VaultGuide servers."
+            }
+          }
+        ]
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
