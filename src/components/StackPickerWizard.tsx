@@ -39,7 +39,7 @@ const QUESTIONS: StackPickerQuestion[] = [
       {
         id: 'drives',
         value: 'sftp',
-        title: 'Direct C:\\ / D:\\ drive access',
+        title: 'Direct C:\\ or D:\\ drive access',
         subtitle: 'Browse existing Windows folders directly with zero duplication.',
         icon: HardDrive,
       },

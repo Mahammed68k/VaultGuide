@@ -424,7 +424,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         <>
           <div
             aria-hidden="true"
-            onClick={closePicker}
             style={
               sheetDragY > 0
                 ? { opacity: Math.max(0, 1 - sheetDragY / 220) }
