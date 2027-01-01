@@ -1,15 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { ActiveTab } from './types';
 import { ArchitectureView } from './components/ArchitectureView';
-import { BackupSimulatorView, BackupScenarioTab } from './components/BackupSimulatorView';
-import { GettingStartedOnboarding } from './components/GettingStartedOnboarding';
+import type { BackupScenarioTab } from './components/BackupSimulatorView';
 import { Footer } from './components/Footer';
-import { TermsPoliciesModal } from './components/TermsPoliciesModal';
 import IntroScreen from './components/IntroScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { AboutView } from './components/AboutView';
-import { NotFoundView } from './components/NotFoundView';
 import { Star } from 'lucide-react';
+
+const BackupSimulatorView = lazy(() =>
+  import('./components/BackupSimulatorView').then((m) => ({ default: m.BackupSimulatorView }))
+);
+const GettingStartedOnboarding = lazy(() =>
+  import('./components/GettingStartedOnboarding').then((m) => ({ default: m.GettingStartedOnboarding }))
+);
+const TermsPoliciesModal = lazy(() =>
+  import('./components/TermsPoliciesModal').then((m) => ({ default: m.TermsPoliciesModal }))
+);
+const AboutView = lazy(() =>
+  import('./components/AboutView').then((m) => ({ default: m.AboutView }))
+);
+const NotFoundView = lazy(() =>
+  import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView }))
+);
 
 type PolicyTab = 'terms' | 'privacy' | 'security';
 type EngineType = 'sftp' | 'nextcloud';
@@ -245,11 +257,31 @@ export default function App() {
       }
     };
 
-    fetchStarCount(true);
+    const runDeferredFetch = () => {
+      if (isMounted) fetchStarCount(true);
+    };
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+    if (typeof idleWindow.requestIdleCallback === 'function') {
+      idleId = idleWindow.requestIdleCallback(runDeferredFetch, { timeout: 2500 });
+    } else {
+      timerId = window.setTimeout(runDeferredFetch, 1500);
+    }
+
     const handleFocus = () => fetchStarCount(false);
     window.addEventListener('focus', handleFocus);
     return () => {
       isMounted = false;
+      if (idleId !== null && typeof idleWindow.cancelIdleCallback === 'function') {
+        idleWindow.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) window.clearTimeout(timerId);
       window.removeEventListener('focus', handleFocus);
     };
   }, []);
@@ -385,6 +417,8 @@ export default function App() {
               <img 
                 src="/logo.svg" 
                 alt="VaultGuide Logo" 
+                width={40}
+                height={40}
                 className="w-full h-full object-contain p-0.5"
               />
             </div>
@@ -392,7 +426,7 @@ export default function App() {
               <span className="text-base font-bold tracking-tight text-[#2d1c10] block leading-tight">
                 VaultGuide
               </span>
-              <span className="text-[10px] font-mono text-amber-800/80 block leading-none mt-0.5">
+              <span className="text-[10px] font-mono text-amber-900 block leading-none mt-0.5">
                 Private Cloud & SFTP
               </span>
             </div>
@@ -426,36 +460,40 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'onboarding' && (
-          <GettingStartedOnboarding 
-            onNavigate={handleSelectTab} 
-            initialEngine={onboardingEngine}
-            activeStep={onboardingStep}
-            onStepChange={handleOnboardingStepChange}
-          />
-        )}
+        {activeTab !== 'overview' && (
+          <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+            {activeTab === 'onboarding' && (
+              <GettingStartedOnboarding 
+                onNavigate={handleSelectTab} 
+                initialEngine={onboardingEngine}
+                activeStep={onboardingStep}
+                onStepChange={handleOnboardingStepChange}
+              />
+            )}
 
-        {activeTab === 'backup' && (
-          <BackupSimulatorView 
-            activeScenario={backupScenario}
-            onScenarioChange={handleBackupScenarioChange}
-          />
-        )}
+            {activeTab === 'backup' && (
+              <BackupSimulatorView 
+                activeScenario={backupScenario}
+                onScenarioChange={handleBackupScenarioChange}
+              />
+            )}
 
-        {activeTab === 'about' && (
-          <AboutView
-            onSelectTab={handleSelectTab}
-            onSelectOnboarding={handleSelectOnboarding}
-            onOpenTerms={handleOpenTerms}
-          />
-        )}
+            {activeTab === 'about' && (
+              <AboutView
+                onSelectTab={handleSelectTab}
+                onSelectOnboarding={handleSelectOnboarding}
+                onOpenTerms={handleOpenTerms}
+              />
+            )}
 
-        {activeTab === 'notfound' && (
-          <NotFoundView
-            pathname={notFoundPath}
-            onSelectTab={handleSelectTab}
-            onSelectOnboarding={handleSelectOnboarding}
-          />
+            {activeTab === 'notfound' && (
+              <NotFoundView
+                pathname={notFoundPath}
+                onSelectTab={handleSelectTab}
+                onSelectOnboarding={handleSelectOnboarding}
+              />
+            )}
+          </Suspense>
         )}
       </main>
 
@@ -484,12 +522,16 @@ export default function App() {
       />
 
       {/* Modals & Overlays */}
-      <TermsPoliciesModal
-        isOpen={isTermsOpen}
-        onClose={handleCloseTerms}
-        initialTab={termsInitialTab}
-        onTabChange={handleTermsTabChange}
-      />
+      {isTermsOpen && (
+        <Suspense fallback={null}>
+          <TermsPoliciesModal
+            isOpen={isTermsOpen}
+            onClose={handleCloseTerms}
+            initialTab={termsInitialTab}
+            onTabChange={handleTermsTabChange}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

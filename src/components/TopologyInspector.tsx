@@ -314,12 +314,12 @@ export const TopologyInspector: React.FC<TopologyInspectorProps> = ({ header }) 
                   {/* Full title + monospace sublabel on desktop (960px+) */}
                   <div className="relative z-10 hidden lg:block min-w-0 flex-1">
                     <div className={`flex items-center gap-1 lg:text-[11px] xl:text-xs leading-tight transition-colors ${isSelected ? 'font-semibold text-[#2d1c10]' : 'font-medium text-[#6b4c35] group-hover:text-[#2d1c10]'}`}>
-                      <span className={`font-mono text-[9px] ${isSelected ? 'text-[#92400e]' : 'text-[#8c6b51]'}`}>
+                      <span className={`font-mono text-[9px] ${isSelected ? 'text-[#92400e]' : 'text-[#5c402a]'}`}>
                         {idx + 1}.
                       </span>
                       <span className="truncate">{node.label}</span>
                     </div>
-                    <div className={`lg:text-[9px] xl:text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-[#92400e] font-medium' : 'text-[#8c6b51]'}`}>
+                    <div className={`lg:text-[9px] xl:text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-[#92400e] font-medium' : 'text-[#5c402a]'}`}>
                       {node.sub}
                     </div>
                   </div>
@@ -343,7 +343,7 @@ export const TopologyInspector: React.FC<TopologyInspectorProps> = ({ header }) 
                 <ActiveIcon className="w-5 h-5" />
               </div>
               <div className="max-lg:contents lg:flex-1 lg:min-w-0">
-                <h4 className="max-lg:order-2 max-lg:flex-1 max-lg:min-w-0 text-sm sm:text-[15px] font-bold text-[#2d1c10] leading-snug">{activeNode.details.title}</h4>
+                <h3 className="max-lg:order-2 max-lg:flex-1 max-lg:min-w-0 text-sm sm:text-[15px] font-bold text-[#2d1c10] leading-snug">{activeNode.details.title}</h3>
                 <p className="max-lg:order-4 max-lg:basis-full text-xs text-[#6b4c35] lg:mt-1 w-full leading-relaxed text-justify">{activeNode.details.description}</p>
               </div>
             </div>
@@ -362,7 +362,7 @@ export const TopologyInspector: React.FC<TopologyInspectorProps> = ({ header }) 
                   key={idx}
                   className="px-4 py-3.5 rounded-xl bg-[#f8f3ec] space-y-1.5"
                 >
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#9a785c] font-semibold block">
+                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#6b4c35] font-semibold block">
                     {key.replace(/([A-Z])/g, ' $1')}
                   </span>
                   <span className="font-bold text-[#2d1c10] block text-[12.5px] sm:text-[13px] leading-snug">

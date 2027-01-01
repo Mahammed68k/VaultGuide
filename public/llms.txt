@@ -1,0 +1,38 @@
+# VaultGuide
+
+> Free step-by-step configuration guide, interactive architecture visualizer, and recovery playbook for building a self-hosted private cloud and SFTP server on Windows over Tailscale with zero open router ports.
+
+VaultGuide helps users turn a Windows PC or laptop into a private cloud accessible worldwide over 5G using Tailscale's encrypted WireGuard mesh network—avoiding port forwarding, dynamic DNS, and paid cloud subscriptions. All files stay locally on the user's own drives.
+
+## Main Setup Guides
+
+- [VaultGuide Home & Network Architecture](https://vaultguide.ai.studio/): Overview of the self-hosted private cloud and direct storage stack with an interactive 6-node WireGuard mesh traffic visualizer.
+- [Direct SFTP — Step 1: Install Software](https://vaultguide.ai.studio/direct-sftp/install-software): Lightweight FileZilla Server + Tailscale setup (~15 MB RAM, direct C:\ or D:\ access, no Docker).
+- [Direct SFTP — Step 2: User & Storage](https://vaultguide.ai.studio/direct-sftp/user-storage): Configure FileZilla Server credentials and mount local Windows folders directly.
+- [Direct SFTP — Step 3: Firewall & Power](https://vaultguide.ai.studio/direct-sftp/firewall-power): Lock down access to the Tailscale interface and keep the PC reachable reliably.
+- [Direct SFTP — Step 4: Mobile Client (5G)](https://vaultguide.ai.studio/direct-sftp/mobile-client-5g): Connect from Android/iOS using CX File Explorer over Tailscale worldwide.
+- [Direct SFTP — Step 5: Controls](https://vaultguide.ai.studio/direct-sftp/controls): Everyday start, stop, status, and service management commands.
+
+## Nextcloud AIO Guides
+
+- [Nextcloud AIO — Step 1: Install & Deploy](https://vaultguide.ai.studio/nextcloud-aio/install-deploy): Full Google Photos and Drive alternative via Docker Desktop WSL2 + Tailscale Serve HTTPS.
+- [Nextcloud AIO — Step 2: Passphrase & Disk](https://vaultguide.ai.studio/nextcloud-aio/passphrase-disk): Initialize the AIO master container, encryption passphrase, and local storage mount on `D:\PersonalCloud`.
+- [Nextcloud AIO — Step 3: HTTPS & Power](https://vaultguide.ai.studio/nextcloud-aio/https-power): Enable free Tailscale Serve HTTPS certificates with zero domain cost.
+- [Nextcloud AIO — Step 4: Mobile App (5G)](https://vaultguide.ai.studio/nextcloud-aio/mobile-app-5g): Enable automatic camera roll uploads and photo timeline sync on mobile.
+- [Nextcloud AIO — Step 5: Controls](https://vaultguide.ai.studio/nextcloud-aio/controls): Manage containers, updates, health checks, and restarts.
+
+## Resilience & Recovery
+
+- [Troubleshooting & Recovery Reference](https://vaultguide.ai.studio/resilience-recovery/troubleshooting-reference): Read-only PowerShell health checks for FileZilla SFTP (port 22), Nextcloud Master (port 8080), and Tailscale Serve (port 443).
+- [Laptop Drive Failure Recovery](https://vaultguide.ai.studio/resilience-recovery/laptop-drive-failure): Restore self-hosted data from 3-2-1 BorgBackup snapshots.
+- [Accidental Deletion Recovery](https://vaultguide.ai.studio/resilience-recovery/accidental-deletion): Roll back deleted files safely without data loss.
+- [Ransomware Attack Playbook](https://vaultguide.ai.studio/resilience-recovery/ransomware-attack): Isolate infected machines and recover cleanly from immutable backups.
+
+## Project Information
+
+- [About VaultGuide](https://vaultguide.ai.studio/about.html)
+- [Security Model](https://vaultguide.ai.studio/security)
+- [Privacy Policy](https://vaultguide.ai.studio/privacy-policy)
+- [Terms of Use](https://vaultguide.ai.studio/terms)
+- [GitHub Repository](https://github.com/Mahammed68k/VaultGuide)
+- [XML Sitemap](https://vaultguide.ai.studio/sitemap.xml)

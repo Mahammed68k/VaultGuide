@@ -1,0 +1,51 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "VaultGuide",
+    "identifier": "did:web:vaultguide.ai.studio",
+    "documentationUrl": "https://vaultguide.ai.studio/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:vaultguide:docs:llms-txt",
+      "displayName": "VaultGuide AI Summary (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://vaultguide.ai.studio/llms.txt",
+      "representativeQueries": [
+        "How do I turn my Windows PC into a private cloud using Tailscale?",
+        "What is the difference between Direct SFTP and Nextcloud AIO in VaultGuide?",
+        "Self-hosted private cloud guide with zero open router ports"
+      ]
+    },
+    {
+      "identifier": "urn:air:vaultguide:guides:direct-sftp",
+      "displayName": "Direct SFTP Setup Guide",
+      "type": "text/html",
+      "url": "https://vaultguide.ai.studio/direct-sftp/install-software",
+      "representativeQueries": [
+        "How to set up FileZilla Server with Tailscale on Windows",
+        "Access Windows C: or D: drive remotely over 5G without port forwarding"
+      ]
+    },
+    {
+      "identifier": "urn:air:vaultguide:guides:nextcloud-aio",
+      "displayName": "Nextcloud AIO Setup Guide",
+      "type": "text/html",
+      "url": "https://vaultguide.ai.studio/nextcloud-aio/install-deploy",
+      "representativeQueries": [
+        "How to self-host Nextcloud AIO on Windows Docker Desktop with Tailscale Serve HTTPS",
+        "Private Google Photos alternative with automatic mobile camera backup"
+      ]
+    },
+    {
+      "identifier": "urn:air:vaultguide:guides:resilience-recovery",
+      "displayName": "Resilience & Recovery Playbook",
+      "type": "text/html",
+      "url": "https://vaultguide.ai.studio/resilience-recovery/troubleshooting-reference",
+      "representativeQueries": [
+        "PowerShell health checks for FileZilla SFTP, Nextcloud Master, and Tailscale Serve",
+        "How to recover a self-hosted Nextcloud server from drive failure or accidental deletion"
+      ]
+    }
+  ]
+}

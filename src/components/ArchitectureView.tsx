@@ -1,5 +1,4 @@
 import React from 'react';
-import serverMeshNodeImg from '../assets/images/server_mesh_node_1791216991425.jpg';
 import { ActiveTab } from '../types';
 import { TopologyInspector } from './TopologyInspector';
 import { AboutLinksCard, LinksPolicyTab } from './AboutLinksCard';
@@ -75,20 +74,23 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
         {/* Hero Visual Showcase Graphic with zero-broken-image fallback */}
         <div className="w-full lg:w-[350px] xl:w-[460px] 2xl:w-[500px] shrink-0 relative group min-w-0 flex flex-col justify-start items-center lg:items-end self-stretch">
           <div className="relative rounded-2xl max-lg:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/9] lg:aspect-auto lg:h-full w-full transition-all duration-300">
-            <img
-              src={serverMeshNodeImg}
-              alt="VaultGuide mesh server node illustration"
-              loading="eager"
-              decoding="async"
-              className="w-full h-full max-w-full object-cover group-hover:scale-105 transition-transform duration-500 block"
-              onError={(e) => {
-                const target = e.currentTarget;
-                if (!target.dataset.fallbackTried) {
-                  target.dataset.fallbackTried = 'true';
-                  target.src = '/server_mesh_node_1791216991425.jpg';
-                }
-              }}
-            />
+            <picture className="block w-full h-full">
+              <source
+                type="image/webp"
+                srcSet="/server_mesh_node_540.webp 540w, /server_mesh_node_800.webp 800w, /server_mesh_node_1200.webp 1200w"
+                sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 350px, 500px"
+              />
+              <img
+                src="/server_mesh_node_1791216991425.jpg"
+                alt="VaultGuide mesh server node illustration"
+                width={800}
+                height={446}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                className="w-full h-full max-w-full object-cover group-hover:scale-105 transition-transform duration-500 block"
+              />
+            </picture>
             {/* Subtle Gradient Scrim */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none" />
           </div>

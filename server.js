@@ -1,6 +1,7 @@
 // Express production server for static Vite build with SPA routing fallback
 import express from 'express';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -19,6 +20,70 @@ app.use((req, res, next) => {
   next();
 });
 
+// Lightweight zero-dependency gzip compression for text responses
+const COMPRESSIBLE_TYPES = /^(?:text\/|application\/(?:javascript|json|xml|ld\+json)|image\/svg\+xml)/i;
+app.use((req, res, next) => {
+  const acceptEncoding = req.headers['accept-encoding'] || '';
+  if (!/\bgzip\b/i.test(String(acceptEncoding)) || req.method === 'HEAD') {
+    return next();
+  }
+
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  const chunks = [];
+  let shouldCompress = null;
+
+  const decideCompression = () => {
+    if (shouldCompress !== null) return shouldCompress;
+    const contentType = String(res.getHeader('Content-Type') || '');
+    const alreadyEncoded = Boolean(res.getHeader('Content-Encoding'));
+    shouldCompress = !alreadyEncoded && COMPRESSIBLE_TYPES.test(contentType);
+    if (shouldCompress) {
+      res.setHeader('Vary', 'Accept-Encoding');
+    }
+    return shouldCompress;
+  };
+
+  res.write = (chunk, encoding, callback) => {
+    if (chunk && decideCompression()) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
+      if (typeof callback === 'function') callback();
+      return true;
+    }
+    return origWrite(chunk, encoding, callback);
+  };
+
+  res.end = (chunk, encoding, callback) => {
+    if (chunk) {
+      if (decideCompression()) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding));
+      } else {
+        return origEnd(chunk, encoding, callback);
+      }
+    }
+
+    if (shouldCompress && chunks.length > 0) {
+      const buffer = Buffer.concat(chunks);
+      if (buffer.length >= 256) {
+        try {
+          const gzipped = zlib.gzipSync(buffer, { level: 6 });
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Content-Length', String(gzipped.length));
+          return origEnd(gzipped, callback);
+        } catch {
+          // Fall back to uncompressed response
+        }
+      }
+      res.setHeader('Content-Length', String(buffer.length));
+      return origEnd(buffer, callback);
+    }
+
+    return origEnd(chunk, encoding, callback);
+  };
+
+  next();
+});
+
 const distDir = path.join(__dirname, 'dist');
 const assetsDir = path.join(distDir, 'assets');
 
@@ -34,18 +99,24 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve static files with cache headers matching Vite hashed builds:
-// - HTML always revalidates so users receive new deploys immediately
-// - Hashed /assets/* bundles cache for 1 year as immutable
-// - Unhashed public media (images, icons, videos) cache for 1 day
+// Explicitly serve Agentic Resource Discovery (ARD) manifest before static dotfiles: 'ignore'
+app.get('/.well-known/ard.json', (_req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(distDir, '.well-known', 'ard.json'));
+});
+
+// Serve static files with cache headers matching Vite hashed builds
 app.use(
   express.static(distDir, {
     dotfiles: 'ignore',
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) {
+      if (/\.(?:html|xml|txt|json)$/i.test(filePath)) {
         res.setHeader('Cache-Control', 'no-cache');
       } else if (filePath.startsWith(assetsDir + path.sep)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/\.(?:svg|webp|jpe?g|png|ico|woff2?)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=86400');
       }
@@ -54,7 +125,7 @@ app.use(
 );
 
 // SPA fallback for all HTML navigation requests
-app.get('*', (req, res) => {
+app.get('*', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(distDir, 'index.html'));
 });

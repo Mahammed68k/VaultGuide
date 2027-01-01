@@ -74,12 +74,50 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/logo.svg" />
+    <link rel="ard" href="/.well-known/ard.json" type="application/json" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/server_mesh_node_800.webp"
+      imagesrcset="/server_mesh_node_540.webp 540w, /server_mesh_node_800.webp 800w, /server_mesh_node_1200.webp 1200w"
+      imagesizes="(max-width: 1023px) 100vw, (max-width: 1279px) 350px, 500px"
+      fetchpriority="high"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="h-full bg-[#fcf8f3] font-sans selection:bg-amber-900/20 selection:text-amber-900">
     <div id="root" class="h-full"></div>
+    <noscript>
+      <main style="max-width: 720px; margin: 0 auto; padding: 24px; font-family: system-ui, sans-serif; color: #2d1c10;">
+        <h1>VaultGuide: Self-Hosted Private Cloud &amp; SFTP Stack</h1>
+        <p>Turn your Windows PC or laptop into a private cloud server accessible worldwide over 5G using Tailscale WireGuard with zero open router ports.</p>
+        <ul>
+          <li><a href="/direct-sftp/install-software">Direct SFTP Setup Guide (FileZilla Server + Tailscale)</a></li>
+          <li><a href="/nextcloud-aio/install-deploy">Nextcloud AIO Setup Guide (Docker Desktop WSL2 + Tailscale Serve HTTPS)</a></li>
+          <li><a href="/resilience-recovery/troubleshooting-reference">Resilience &amp; Recovery Playbook</a></li>
+          <li><a href="/about.html">About VaultGuide</a></li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
