@@ -37,6 +37,13 @@
     color: #f7ede2;
   }
 
+  /* Disable pull-to-refresh and vertical swipe-down bounce on mobile & tablet */
+  @media (max-width: 959px) {
+    html, body {
+      overscroll-behavior-y: none;
+    }
+  }
+
   code, pre, kbd, samp, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;

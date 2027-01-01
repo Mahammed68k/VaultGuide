@@ -87,22 +87,27 @@ const parseRouteState = (pathname: string): {
   step: number;
   backupScenario: BackupScenarioTab;
   isTermsOpen: boolean;
+  isPickerOpen: boolean;
   policyTab: PolicyTab;
 } => {
   const path = normalizePath(pathname);
 
   if (path === '/' || path === '/index.html') {
-    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: false, policyTab: 'terms' };
+  }
+
+  if (path === '/setup') {
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: true, policyTab: 'terms' };
   }
 
   if (path === '/terms') {
-    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'terms' };
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, isPickerOpen: false, policyTab: 'terms' };
   }
   if (path === '/privacy-policy') {
-    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'privacy' };
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, isPickerOpen: false, policyTab: 'privacy' };
   }
   if (path === '/security') {
-    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, policyTab: 'security' };
+    return { tab: 'overview', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: true, isPickerOpen: false, policyTab: 'security' };
   }
 
   if (path === '/direct-sftp') {
@@ -112,6 +117,7 @@ const parseRouteState = (pathname: string): {
       step: 1,
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
+      isPickerOpen: false,
       policyTab: 'terms'
     };
   }
@@ -120,7 +126,7 @@ const parseRouteState = (pathname: string): {
     const sub = path.slice('/direct-sftp/'.length);
     const matchedStep = Object.entries(SFTP_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
     if (!matchedStep) {
-      return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+      return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: false, policyTab: 'terms' };
     }
     return {
       tab: 'onboarding',
@@ -128,6 +134,7 @@ const parseRouteState = (pathname: string): {
       step: Number(matchedStep),
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
+      isPickerOpen: false,
       policyTab: 'terms'
     };
   }
@@ -139,6 +146,7 @@ const parseRouteState = (pathname: string): {
       step: 1,
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
+      isPickerOpen: false,
       policyTab: 'terms'
     };
   }
@@ -147,7 +155,7 @@ const parseRouteState = (pathname: string): {
     const sub = path.slice('/nextcloud-aio/'.length);
     const matchedStep = Object.entries(NEXTCLOUD_STEP_SLUGS).find(([, slug]) => slug === sub)?.[0];
     if (!matchedStep) {
-      return { tab: 'notfound', engine: 'nextcloud', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+      return { tab: 'notfound', engine: 'nextcloud', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: false, policyTab: 'terms' };
     }
     return {
       tab: 'onboarding',
@@ -155,6 +163,7 @@ const parseRouteState = (pathname: string): {
       step: Number(matchedStep),
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
+      isPickerOpen: false,
       policyTab: 'terms'
     };
   }
@@ -166,6 +175,7 @@ const parseRouteState = (pathname: string): {
       step: 1,
       backupScenario: 'troubleshooting',
       isTermsOpen: false,
+      isPickerOpen: false,
       policyTab: 'terms'
     };
   }
@@ -174,7 +184,7 @@ const parseRouteState = (pathname: string): {
     const sub = path.slice('/resilience-recovery/'.length);
     const matchedScenario = (Object.entries(BACKUP_SCENARIO_SLUGS).find(([, slug]) => slug === sub)?.[0] as BackupScenarioTab | undefined);
     if (!matchedScenario) {
-      return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+      return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: false, policyTab: 'terms' };
     }
     return {
       tab: 'backup',
@@ -182,15 +192,16 @@ const parseRouteState = (pathname: string): {
       step: 1,
       backupScenario: matchedScenario,
       isTermsOpen: false,
+      isPickerOpen: false,
       policyTab: 'terms'
     };
   }
 
   if (path === '/about' || path === '/about.html') {
-    return { tab: 'about', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+    return { tab: 'about', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: false, policyTab: 'terms' };
   }
 
-  return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, policyTab: 'terms' };
+  return { tab: 'notfound', engine: 'sftp', step: 1, backupScenario: 'troubleshooting', isTermsOpen: false, isPickerOpen: false, policyTab: 'terms' };
 };
 
 export default function App() {
@@ -202,6 +213,7 @@ export default function App() {
   const [onboardingStep, setOnboardingStep] = useState<number>(initialRoute.step);
   const [backupScenario, setBackupScenario] = useState<BackupScenarioTab>(initialRoute.backupScenario);
   const [isTermsOpen, setIsTermsOpen] = useState<boolean>(initialRoute.isTermsOpen);
+  const [isPickerOpen, setIsPickerOpen] = useState<boolean>(initialRoute.isPickerOpen);
   const [termsInitialTab, setTermsInitialTab] = useState<PolicyTab>(initialRoute.policyTab);
   const [githubStars, setGithubStars] = useState<number | null>(null);
 
@@ -252,9 +264,16 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = normalizePath(window.location.pathname);
+      if (path === '/setup') {
+        setIsTermsOpen(false);
+        setIsPickerOpen(true);
+        return;
+      }
+
       if (path === '/terms' || path === '/privacy-policy' || path === '/security') {
         const parsed = parseRouteState(path);
         setTermsInitialTab(parsed.policyTab);
+        setIsPickerOpen(false);
         setIsTermsOpen(true);
         return;
       }
@@ -266,6 +285,7 @@ export default function App() {
       setOnboardingStep(parsed.step);
       setBackupScenario(parsed.backupScenario);
       setIsTermsOpen(false);
+      setIsPickerOpen(false);
       setTermsInitialTab(parsed.policyTab);
     };
 
@@ -282,6 +302,7 @@ export default function App() {
   const handleSelectTab = (tab: ActiveTab) => {
     setActiveTab(tab);
     setIsTermsOpen(false);
+    setIsPickerOpen(false);
     if (tab === 'backup') {
       setBackupScenario('troubleshooting');
       pushUrl(getPathForView('backup', onboardingEngine, onboardingStep, 'troubleshooting'));
@@ -299,6 +320,7 @@ export default function App() {
     setOnboardingStep(1);
     setActiveTab('onboarding');
     setIsTermsOpen(false);
+    setIsPickerOpen(false);
     pushUrl(getPathForView('onboarding', engine, 1, backupScenario));
   };
 
@@ -312,8 +334,24 @@ export default function App() {
     pushUrl(getPathForView('backup', onboardingEngine, onboardingStep, scenario));
   };
 
+  const handleOpenPicker = () => {
+    setIsTermsOpen(false);
+    setIsPickerOpen(true);
+    pushUrl('/setup');
+  };
+
+  const handleClosePicker = () => {
+    setIsPickerOpen(false);
+    if (activeTab === 'notfound') {
+      pushUrl(notFoundPath);
+      return;
+    }
+    pushUrl(getPathForView(activeTab, onboardingEngine, onboardingStep, backupScenario));
+  };
+
   const handleOpenTerms = (tab: PolicyTab = 'terms') => {
     setTermsInitialTab(tab);
+    setIsPickerOpen(false);
     setIsTermsOpen(true);
     pushUrl(getPathForPolicy(tab));
   };
@@ -384,6 +422,7 @@ export default function App() {
           <ArchitectureView 
             onSelectTab={handleSelectTab} 
             onSelectOnboarding={handleSelectOnboarding}
+            onOpenTerms={handleOpenTerms}
           />
         )}
 
@@ -431,6 +470,9 @@ export default function App() {
         activeTab={activeTab}
         onboardingEngine={onboardingEngine}
         isTermsOpen={isTermsOpen}
+        isPickerOpen={isPickerOpen}
+        onOpenPicker={handleOpenPicker}
+        onClosePicker={handleClosePicker}
         isIntroActive={showIntro}
         onSelectTab={handleSelectTab}
         onSelectOnboarding={handleSelectOnboarding}

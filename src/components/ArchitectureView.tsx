@@ -2,6 +2,7 @@ import React from 'react';
 import serverMeshNodeImg from '../assets/images/server_mesh_node_1791216991425.jpg';
 import { ActiveTab } from '../types';
 import { TopologyInspector } from './TopologyInspector';
+import { AboutLinksCard, LinksPolicyTab } from './AboutLinksCard';
 import { 
   FolderSync,
   Sparkles,
@@ -12,9 +13,14 @@ import {
 interface ArchitectureViewProps {
   onSelectTab: (tab: ActiveTab) => void;
   onSelectOnboarding?: (engine: 'sftp' | 'nextcloud') => void;
+  onOpenTerms?: (tab: LinksPolicyTab) => void;
 }
 
-export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab, onSelectOnboarding }) => {
+export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
+  onSelectTab,
+  onSelectOnboarding,
+  onOpenTerms,
+}) => {
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Hero Showcase with Engineering Asset */}
@@ -112,6 +118,15 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ onSelectTab,
           }
         />
       </section>
+
+      {/* Mobile & Tablet Only: Quick Links Card below Network Architecture & Security Model */}
+      <div className="lg:hidden">
+        <AboutLinksCard
+          activeItem="home"
+          onSelectTab={onSelectTab}
+          onOpenTerms={onOpenTerms}
+        />
+      </div>
     </div>
   );
 };
