@@ -822,8 +822,8 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
     const activeDeleteCmd = isNextcloud ? ncPermanentDeleteCombinedCmd : permanentDeleteCombinedCmd;
 
     return (
-    <div>
-      <div className="flex flex-row items-center justify-between gap-2 min-[520px]:gap-3 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-5 min-[520px]:mb-6 text-left">
+    <>
+      <div className="flex flex-row items-center justify-between gap-2 min-[520px]:gap-3 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 text-left">
         <div className="min-w-0">
           <h2 className="text-xl max-[519px]:text-[17px] max-[519px]:whitespace-nowrap font-bold text-white text-left">
             {stepNum}. Controls
@@ -836,7 +836,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
       </div>
 
       {/* 5 Options Tabs - Softly Matched Sliding Capsule Pill Bar */}
-      <div className="relative -mx-2 min-[520px]:-mx-4 lg:-mx-6 my-2.5 rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
+      <div className="relative -mx-2 min-[520px]:-mx-4 lg:-mx-6 rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
         {/* Layer 2: Interactive Lens Buttons & Sliding Active Capsule (Tap, Drag & Swipe) */}
         <div
           ref={controlTrackRef}
@@ -927,7 +927,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
       {/* Option 1 Content: Shutdown code */}
       {controlProcessTab === 'shutdown' && (
-        <div className="space-y-4 bg-slate-900/60 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 px-4 py-4 min-[520px]:px-6 min-[520px]:py-6 lg:px-8 lg:py-6 rounded-none border-t border-slate-800/80 shadow-none">
+        <div className="space-y-4">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
             <span>Shutdown</span>
@@ -993,7 +993,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
       {/* Option 2 Content: Retrieve code */}
       {controlProcessTab === 'retrieve' && (
-        <div className="space-y-4 bg-slate-900/60 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 px-4 py-4 min-[520px]:px-6 min-[520px]:py-6 lg:px-8 lg:py-6 rounded-none border-t border-slate-800/80 shadow-none">
+        <div className="space-y-4">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
             <span>Retrieve</span>
@@ -1059,7 +1059,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
       {/* Option: Restart code */}
       {controlProcessTab === 'restart' && (
-        <div className="space-y-4 bg-slate-900/60 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 px-4 py-4 min-[520px]:px-6 min-[520px]:py-6 lg:px-8 lg:py-6 rounded-none border-t border-slate-800/80 shadow-none">
+        <div className="space-y-4">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <RefreshCw className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Restart</span>
@@ -1125,7 +1125,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
       {/* Option: Status code */}
       {controlProcessTab === 'status' && (
-        <div className="space-y-4 bg-slate-900/60 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 px-4 py-4 min-[520px]:px-6 min-[520px]:py-6 lg:px-8 lg:py-6 rounded-none border-t border-slate-800/80 shadow-none">
+        <div className="space-y-4">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <Activity className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Status</span>
@@ -1193,7 +1193,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
       {/* Option 5 Content: Permanent Delete All code */}
       {controlProcessTab === 'delete' && (
-        <div className="space-y-4 bg-slate-900/60 -mx-4 -mb-4 min-[520px]:-mx-6 min-[520px]:-mb-6 lg:-mx-8 lg:-mb-8 px-4 py-4 min-[520px]:px-6 min-[520px]:py-6 lg:px-8 lg:py-6 rounded-none border-t border-slate-800/80 shadow-none">
+        <div className="space-y-4">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-200">
             <Trash2 className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Permanent Delete</span>
@@ -1258,7 +1258,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
           </div>
         </div>
       )}
-    </div>
+    </>
     );
   };
 
@@ -1722,23 +1722,19 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
           {/* STEP 4 */}
           {activeMinute === 4 && (
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
-                <div>
-                  <h2 className="text-xl font-bold text-white text-left">
-                    4. Connect Mobile Phone over 5G
-                  </h2>
-                </div>
-              </div>
+            <>
+              <h2 className="text-xl font-bold text-white text-left">
+                4. Connect Mobile Phone over 5G
+              </h2>
 
-              <div className={`px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 lg:px-8 lg:py-6 -mx-4 min-[520px]:-mx-6 lg:-mx-8 bg-slate-950 rounded-none border-t border-slate-800 shadow-none space-y-4 text-xs ${completedMinutes.includes(4) ? 'border-b' : '-mb-4 min-[520px]:-mb-6 lg:-mb-8'}`}>
+              <div className="space-y-4 text-xs">
                 <div className="font-bold text-white flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-cyan-400" />
                   <span>Mobile App Connection Card:</span>
                 </div>
 
                 {/* Step-by-Step Instructions */}
-                <div className="p-3.5 bg-slate-900 rounded-lg border border-slate-800 space-y-2.5">
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2.5">
                   <div className="text-xs font-semibold text-slate-200">
                     Step-by-Step Instructions:
                   </div>
@@ -1790,23 +1786,23 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
                 </div>
 
                 <div className="grid grid-cols-2 min-[520px]:grid-cols-3 lg:grid-cols-5 gap-2 font-mono text-[11px]">
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <span className="text-slate-400 text-[10px]">Connection Type:</span>
                     <span className="text-white font-bold text-xs mt-1">FTPS</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <span className="text-slate-400 text-[10px]">Remote Host / Server:</span>
                     <span className="text-cyan-300 font-bold text-xs mt-1">{tailscaleIp}</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <span className="text-slate-400 text-[10px]">Port:</span>
                     <span className="text-white font-bold text-xs mt-1">22</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <span className="text-slate-400 text-[10px]">Username:</span>
                     <span className="text-emerald-300 font-bold text-xs mt-1">{username}</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <span className="text-slate-400 text-[10px]">Password:</span>
                     <span className="text-amber-300 font-bold text-xs mt-1 tracking-wider">******</span>
                   </div>
@@ -1846,7 +1842,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
                   </div>
                 </div>
               )}
-            </div>
+            </>
           )}
 
           {/* STEP 5: Controls */}
@@ -2124,48 +2120,33 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
 
           {/* STEP 4: Connect Nextcloud Mobile App (5G) */}
           {activeMinute === 4 && (
-            <div>
-              <div className="flex flex-col min-[520px]:flex-row min-[520px]:items-center justify-between gap-2 -mx-1.5 -mt-1.5 min-[520px]:-mx-3 min-[520px]:-mt-3 lg:-mx-5 lg:-mt-5 mb-2.5 min-[520px]:mb-3 text-left">
-                <div>
-                  <h2 className="text-xl font-bold text-white text-left">
-                    4. Connect Nextcloud Mobile App (5G)
-                  </h2>
-                </div>
-              </div>
+            <>
+              <h2 className="text-xl font-bold text-white text-left">
+                4. Connect Nextcloud Mobile App (5G)
+              </h2>
 
-              <div className={`px-4 py-4 min-[520px]:px-6 min-[520px]:py-5 lg:px-8 lg:py-6 -mx-4 min-[520px]:-mx-6 lg:-mx-8 bg-slate-950 rounded-none border-t border-slate-800 shadow-none space-y-4 text-xs ${completedMinutes.includes(4) ? 'border-b' : '-mb-4 min-[520px]:-mb-6 lg:-mb-8'}`}>
-                <div className="flex flex-col min-[520px]:flex-row items-start min-[520px]:items-center justify-between gap-2.5">
-                  <div className="font-bold text-white flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span>Nextcloud iOS / Android Connection:</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => markMinuteCompleted(4)}
-                      className="px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded transition-colors cursor-pointer"
-                    >
-                      Confirm Mobile Connected ✓
-                    </button>
-                  </div>
+              <div className="space-y-4 text-xs">
+                <div className="font-bold text-white flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <span>Nextcloud iOS / Android Connection:</span>
                 </div>
 
                 <div className="grid grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-[11px]">
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between gap-1">
                     <span className="text-slate-400 text-[10px]">Server Address (HTTPS):</span>
                     <span className="text-cyan-300 font-bold text-[11px] break-all">
                       https://{tailnetDomain || 'your-laptop.tailnet.ts.net'}
                     </span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between gap-1">
                     <span className="text-slate-400 text-[10px]">TLS / VPN Mode:</span>
                     <span className="text-slate-200 font-semibold text-xs">Tailscale Serve (Auto TLS)</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between gap-1">
                     <span className="text-slate-400 text-[10px]">Login Account:</span>
                     <span className="text-emerald-300 font-bold text-xs">admin (from AIO setup)</span>
                   </div>
-                  <div className="p-2.5 bg-slate-900 rounded border border-slate-800 flex flex-col justify-between gap-1">
+                  <div className="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex flex-col justify-between gap-1">
                     <span className="text-slate-400 text-[10px]">Host Storage Drive:</span>
                     <span className="text-white font-bold text-xs">{storagePath}</span>
                   </div>
@@ -2174,16 +2155,28 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
                 <p className="text-[11px] text-slate-400 leading-relaxed">
                   Keep <strong>Tailscale ON</strong> on your phone before logging in (use your <code className="text-cyan-300">.ts.net</code> domain, not the raw IP, so HTTPS validates cleanly). After sign-in, open <strong>Auto-upload → Camera</strong> to back up photos automatically over 5G.
                 </p>
+
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => markMinuteCompleted(4)}
+                    className="px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded transition-colors cursor-pointer"
+                  >
+                    Confirm Mobile Connected ✓
+                  </button>
+                </div>
               </div>
 
               {completedMinutes.includes(4) && (
                 <div className="mt-4 p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-xl text-center space-y-2">
-                  <div className="inline-flex items-center gap-2 text-emerald-300 font-bold text-sm">
-                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                    <span>5-Minute Nextcloud AIO Stack Setup Complete!</span>
+                  <div className="inline-flex items-center justify-center text-emerald-300 font-bold text-sm">
+                    <span>
+                      <ShieldCheck className="inline-block w-5 h-5 text-emerald-400 mr-1.5 align-text-bottom shrink-0" />
+                      Nextcloud AIO Stack Setup Complete!
+                    </span>
                   </div>
                   <p className="text-xs text-slate-300 max-w-lg mx-auto">
-                    Your personal Google Drive &amp; Google Photos alternative is active. All data lives on your local partition <code className="text-cyan-300">{storagePath}</code> with private Tailscale HTTPS encryption.
+                    Your personal Google Drive &amp; Google Photos alternative is active. All data lives on your local partition {storagePath} with private Tailscale HTTPS encryption.
                   </p>
                   <div className="flex justify-center gap-2 pt-1">
                     {onOpenRunbookExport && (
@@ -2198,7 +2191,7 @@ Write-Host "Nextcloud AIO removed, Docker Desktop & Tailscale uninstalled & Scre
                   </div>
                 </div>
               )}
-            </div>
+            </>
           )}
 
           {/* STEP 5: Controls */}

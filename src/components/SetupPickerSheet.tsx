@@ -121,7 +121,7 @@ export const SetupPickerSheet: React.FC<SetupPickerSheetProps> = ({
             : undefined
         }
         className={`fixed inset-0 z-[58] bg-[#2d1c10]/18 backdrop-blur-[3px] ${
-          isSheetDragging ? 'transition-none' : 'transition-opacity duration-200'
+          isSheetDragging ? 'transition-none' : 'animate-backdrop-fade-in transition-opacity duration-200'
         }`}
       />
       <div
@@ -132,8 +132,8 @@ export const SetupPickerSheet: React.FC<SetupPickerSheetProps> = ({
             ? { transform: `translateY(${sheetDragY}px)` }
             : undefined
         }
-        className={`fixed z-[59] left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-[360px] lg:max-w-[420px] bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+4.65rem)] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 max-h-[calc(100dvh-6.75rem)] lg:max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-[28px] p-2.5 lg:p-3.5 bg-[#fffaf4]/78 backdrop-blur-md border border-[#ffffff]/80 shadow-[0_18px_44px_rgba(45,28,16,0.16),0_4px_12px_rgba(45,28,16,0.06)] ${
-          isSheetDragging ? 'transition-none' : 'transition-transform duration-200 ease-out'
+        className={`fixed z-[59] left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-[360px] lg:max-w-[420px] bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+4.65rem)] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 origin-bottom lg:origin-center max-h-[calc(100dvh-6.75rem)] lg:max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-[28px] p-2.5 lg:p-3.5 bg-[#fffaf4]/78 backdrop-blur-md border border-[#ffffff]/80 shadow-[0_18px_44px_rgba(45,28,16,0.16),0_4px_12px_rgba(45,28,16,0.06)] ${
+          isSheetDragging ? 'transition-none' : 'animate-sheet-grow-in transition-transform duration-200 ease-out'
         }`}
       >
         {/* Mobile/Tablet Draggable Top Handle Bar */}

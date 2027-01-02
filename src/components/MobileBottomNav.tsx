@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Home, ShieldCheck, Plus } from 'lucide-react';
+import { Home, ShieldCheck, Plus, Server, Cloud, Compass } from 'lucide-react';
 import { ActiveTab } from '../types';
 
 interface MobileBottomNavProps {
@@ -46,13 +46,40 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const dragStartRef = useRef<{ x: number; y: number; index: number } | null>(null);
   const didDragRef = useRef<boolean>(false);
+  const longPressTimerRef = useRef<number | null>(null);
+  const didLongPressRef = useRef<boolean>(false);
+  const tapAnimTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef<number>(0);
 
   const [surfaceTone, setSurfaceTone] = useState<SurfaceTone>('clear');
   const [pressedIndex, setPressedIndex] = useState<number | null>(null);
   const [isMorphing, setIsMorphing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [dragPreviewIndex, setDragPreviewIndex] = useState<number | null>(null);
-  const [capsuleRect, setCapsuleRect] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const [isCompact, setIsCompact] = useState(false);
+  const [tappedId, setTappedId] = useState<string | null>(null);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const triggerTapAnim = (id: string) => {
+    setTappedId(null);
+    window.requestAnimationFrame(() => {
+      setTappedId(id);
+    });
+    if (tapAnimTimerRef.current !== null) {
+      window.clearTimeout(tapAnimTimerRef.current);
+    }
+    tapAnimTimerRef.current = window.setTimeout(() => {
+      setTappedId(null);
+      tapAnimTimerRef.current = null;
+    }, 460);
+  };
 
   const closePicker = () => {
     if (isPickerOpen) {
@@ -101,29 +128,56 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const activeIndex = dragPreviewIndex !== null ? dragPreviewIndex : Math.max(0, rawActiveIndex);
   const hasActiveItem = dragPreviewIndex !== null || rawActiveIndex >= 0;
 
-  // Keep sliding capsule locked to the exact geometry of the active button
+  // Shrinks floating pill into a compact icon bar on scroll down; expands on scroll up
   useEffect(() => {
-    const updateCapsule = () => {
-      const btn = buttonRefs.current[activeIndex];
-      if (!btn) return;
-      setCapsuleRect({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-
-    updateCapsule();
-    const track = trackRef.current;
-    if (track && typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(updateCapsule);
-      ro.observe(track);
-      window.addEventListener('resize', updateCapsule);
-      return () => {
-        ro.disconnect();
-        window.removeEventListener('resize', updateCapsule);
-      };
+    if (isPickerOpen || showShortcuts || isTermsOpen || isIntroActive) {
+      setIsCompact(false);
+      return;
     }
 
-    window.addEventListener('resize', updateCapsule);
-    return () => window.removeEventListener('resize', updateCapsule);
-  }, [activeIndex, isIntroActive]);
+    lastScrollYRef.current = window.scrollY;
+    const handleScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastScrollYRef.current;
+
+      if (y < 48) {
+        setIsCompact(false);
+      } else if (delta > 10 && y > 72) {
+        setIsCompact(true);
+      } else if (delta < -8) {
+        setIsCompact(false);
+      }
+      lastScrollYRef.current = y;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isPickerOpen, showShortcuts, isTermsOpen, isIntroActive]);
+
+  // Dismiss hold-shortcuts popover on Escape or route/sheet change
+  useEffect(() => {
+    if (!showShortcuts) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowShortcuts(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showShortcuts]);
+
+  useEffect(() => {
+    if (isPickerOpen || isTermsOpen || isIntroActive) {
+      setShowShortcuts(false);
+    }
+  }, [isPickerOpen, isTermsOpen, isIntroActive]);
+
+  useEffect(() => {
+    return () => {
+      clearLongPress();
+      if (tapAnimTimerRef.current !== null) window.clearTimeout(tapAnimTimerRef.current);
+    };
+  }, []);
+
+  const CAPSULE_POSITIONS = ['translate-x-0', 'translate-x-full', 'translate-x-[200%]'] as const;
 
   // Pulse the lens morph smoothly when switching active tabs
   useEffect(() => {
@@ -152,7 +206,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     const startIdx = getIndexFromPointer(e.clientX);
     dragStartRef.current = { x: e.clientX, y: e.clientY, index: startIdx };
     didDragRef.current = false;
+    didLongPressRef.current = false;
     setPressedIndex(startIdx);
+
+    clearLongPress();
+    if (startIdx === 1 && !isPickerOpen) {
+      longPressTimerRef.current = window.setTimeout(() => {
+        didLongPressRef.current = true;
+        setPressedIndex(null);
+        setShowShortcuts(true);
+        navigator.vibrate?.(12);
+      }, 400);
+    }
   };
 
   const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -163,6 +228,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     const dy = e.clientY - start.y;
     const distance = Math.hypot(dx, dy);
 
+    if (distance > 10) {
+      clearLongPress();
+    }
+
     if (!didDragRef.current && e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
       dragStartRef.current = null;
       setPressedIndex(null);
@@ -170,8 +239,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       return;
     }
 
+    if (didLongPressRef.current) return;
+
     if (!didDragRef.current && distance > 8) {
       didDragRef.current = true;
+      setShowShortcuts(false);
       setIsDragging(true);
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -188,8 +260,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   };
 
   const handleTrackPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    clearLongPress();
     const start = dragStartRef.current;
-    if (start && didDragRef.current) {
+    if (start && didDragRef.current && !didLongPressRef.current) {
       const dx = e.clientX - start.x;
       let targetIdx = getIndexFromPointer(e.clientX);
       if (targetIdx === start.index && Math.abs(dx) >= 24) {
@@ -197,7 +270,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         targetIdx = (start.index + step + navItems.length) % navItems.length;
       }
       if (targetIdx !== rawActiveIndex) {
-        navItems[targetIdx]?.onClick();
+        const target = navItems[targetIdx];
+        if (target) {
+          triggerTapAnim(target.id);
+          target.onClick();
+        }
       }
     }
 
@@ -215,6 +292,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     setDragPreviewIndex(null);
     window.setTimeout(() => {
       didDragRef.current = false;
+      didLongPressRef.current = false;
     }, 0);
   };
 
@@ -314,8 +392,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       rafId = window.requestAnimationFrame(sampleBackdrop);
     };
 
-    scheduleSample();
-    const settleTimer = window.setTimeout(scheduleSample, 120);
+    // Defer route-change sampling so it never competes with the tab-swap animation frame
+    const settleTimer = window.setTimeout(scheduleSample, 160);
     window.addEventListener('scroll', scheduleSample, { passive: true });
     window.addEventListener('resize', scheduleSample, { passive: true });
     return () => {
@@ -336,10 +414,70 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         : 'bg-gradient-to-b from-[#fffaf4]/42 via-[#fcf8f3]/28 to-[#f5ece1]/38 border border-white/85 shadow-[0_8px_28px_rgba(45,28,16,0.10),0_2px_6px_rgba(45,28,16,0.05),inset_0_1.5px_2px_rgba(255,255,255,0.95),inset_0_-1.5px_2px_rgba(180,83,9,0.06)]';
 
   return (
-    <nav
+    <>
+      {/* Long-Press Quick Shortcuts Popover (Hold Setup Button) */}
+      {showShortcuts && !isIntroActive && !isPickerOpen && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setShowShortcuts(false)}
+            className="lg:hidden fixed inset-0 z-[58] bg-transparent"
+          />
+          <div
+            role="menu"
+            aria-label="Quick setup shortcuts"
+            className="lg:hidden fixed z-[61] left-1/2 bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+4.35rem)] w-[212px] p-1.5 rounded-2xl bg-[#fffaf4]/88 backdrop-blur-md border border-[#ffffff]/90 shadow-[0_14px_34px_rgba(45,28,16,0.18),0_3px_10px_rgba(45,28,16,0.08)] origin-bottom animate-shortcut-pop-in space-y-0.5"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setShowShortcuts(false);
+                triggerTapAnim('picker');
+                onSelectOnboarding('sftp');
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#2d1c10] hover:bg-amber-100/80 transition-colors cursor-pointer"
+            >
+              <Server className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+              <span>Direct SFTP</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setShowShortcuts(false);
+                triggerTapAnim('picker');
+                onSelectOnboarding('nextcloud');
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#2d1c10] hover:bg-amber-100/80 transition-colors cursor-pointer"
+            >
+              <Cloud className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+              <span>Nextcloud AIO</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setShowShortcuts(false);
+                onOpenPicker();
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-medium text-[#6b4c35] hover:bg-[#f5ece1] hover:text-[#2d1c10] transition-colors cursor-pointer border-t border-[#e7d9c9]/80 mt-0.5 pt-2"
+            >
+              <Compass className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span>Help me pick</span>
+            </button>
+          </div>
+        </>
+      )}
+
+      <nav
         ref={navRef}
         aria-label="Mobile and Tablet Navigation"
-        className={`lg:hidden fixed bottom-[max(0.625rem,env(safe-area-inset-bottom))] left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-lg z-[60] rounded-full p-0 liquid-glass-lens-surface transition-all duration-300 ${
+        className={`lg:hidden fixed bottom-[max(0.625rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[60] rounded-full p-0 liquid-glass-lens-surface transition-[width,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isCompact
+            ? 'w-[min(calc(100%-4.5rem),15.5rem)]'
+            : 'w-[min(calc(100%-1.5rem),32rem)]'
+        } ${
           isIntroActive ? 'invisible pointer-events-none' : 'visible'
         } ${navSurfaceClasses}`}
       >
@@ -380,16 +518,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           isDragging ? 'cursor-grabbing' : ''
         }`}
       >
-        {/* Dynamic Sliding Liquid-Glass Active Lens Capsule */}
+        {/* Dynamic Sliding Liquid-Glass Active Lens Capsule (GPU-composited) */}
         <div
           aria-hidden="true"
-          style={{ left: capsuleRect.left, width: capsuleRect.width }}
-          className={`pointer-events-none absolute inset-y-0 px-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            hasActiveItem && capsuleRect.width > 0 ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`pointer-events-none absolute inset-y-0 left-0 w-1/3 px-0 will-change-transform transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            CAPSULE_POSITIONS[activeIndex] ?? 'translate-x-0'
+          } ${hasActiveItem ? 'opacity-100' : 'opacity-0'}`}
         >
           <div
-            className={`relative w-full h-full rounded-full liquid-glass-capsule-lens overflow-hidden transition-transform duration-200 ${
+            className={`relative w-full h-full rounded-full liquid-glass-capsule-lens overflow-hidden will-change-transform transition-transform duration-200 ${
               isDragging || isMorphing || pressedIndex === activeIndex ? 'scale-[1.035]' : 'scale-100'
             } ${
               isDarkGlass
@@ -416,6 +553,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           const Icon = item.icon;
           const isPressed = pressedIndex === idx;
           const isVisuallyActive = dragPreviewIndex !== null ? dragPreviewIndex === idx : item.isActive;
+          const tapAnimClass =
+            tappedId === item.id
+              ? item.id === 'home'
+                ? 'animate-nav-icon-pop'
+                : item.id === 'recovery'
+                  ? 'animate-nav-icon-shield'
+                  : 'animate-nav-icon-pulse'
+              : '';
 
           return (
             <button
@@ -424,13 +569,17 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 buttonRefs.current[idx] = el;
               }}
               type="button"
+              onContextMenu={item.isAddButton ? (e) => e.preventDefault() : undefined}
               onClick={() => {
-                if (didDragRef.current) return;
+                if (didDragRef.current || didLongPressRef.current) return;
+                setShowShortcuts(false);
                 setPressedIndex(null);
+                triggerTapAnim(item.id);
                 item.onClick();
               }}
               aria-current={item.isActive ? 'page' : undefined}
-              className={`relative z-10 group flex flex-col items-center justify-center py-2 px-1 rounded-full bg-transparent border border-transparent shadow-none focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+              aria-haspopup={item.isAddButton ? 'dialog' : undefined}
+              className={`relative z-10 group flex flex-col items-center justify-center py-2 px-1 rounded-full bg-transparent border border-transparent shadow-none focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-transform duration-200 ${
                 isDragging ? 'cursor-grabbing' : 'cursor-pointer'
               } ${isPressed && !isDragging ? 'scale-[0.95]' : 'scale-100'}`}
             >
@@ -445,7 +594,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               )}
 
               <span
-                className={`relative z-10 flex items-center justify-center transition-transform duration-200 ${
+                className={`relative z-10 flex items-center justify-center transition-transform duration-200 ${tapAnimClass} ${
                   item.isAddButton
                     ? `w-6 h-6 rounded-full border ${
                         isDarkGlass
@@ -464,7 +613,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 <Icon className={item.isAddButton ? 'w-4 h-4 stroke-[2.5]' : 'w-[18px] h-[18px]'} />
               </span>
               <span
-                className={`relative z-10 text-[11px] leading-tight mt-0.5 whitespace-nowrap transition-colors ${
+                className={`relative z-10 text-[11px] leading-tight whitespace-nowrap overflow-hidden transition-[max-height,opacity,margin-top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isCompact ? 'max-h-0 opacity-0 mt-0' : 'max-h-4 opacity-100 mt-0.5'
+                } ${
                   isVisuallyActive
                     ? isDarkGlass
                       ? 'font-bold text-[#fffaf4]'
@@ -480,6 +631,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           );
         })}
       </div>
-    </nav>
+      </nav>
+    </>
   );
 };

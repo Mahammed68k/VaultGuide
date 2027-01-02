@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy, startTransition } from 'react';
 import { ActiveTab } from './types';
 import { ArchitectureView } from './components/ArchitectureView';
 import type { BackupScenarioTab } from './components/BackupSimulatorView';
@@ -6,23 +6,24 @@ import { Footer } from './components/Footer';
 import IntroScreen from './components/IntroScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { SetupPickerSheet } from './components/SetupPickerSheet';
-import { Star } from 'lucide-react';
+import { Star, ChevronLeft } from 'lucide-react';
 
-const BackupSimulatorView = lazy(() =>
-  import('./components/BackupSimulatorView').then((m) => ({ default: m.BackupSimulatorView }))
-);
-const GettingStartedOnboarding = lazy(() =>
-  import('./components/GettingStartedOnboarding').then((m) => ({ default: m.GettingStartedOnboarding }))
-);
-const TermsPoliciesModal = lazy(() =>
-  import('./components/TermsPoliciesModal').then((m) => ({ default: m.TermsPoliciesModal }))
-);
-const AboutView = lazy(() =>
-  import('./components/AboutView').then((m) => ({ default: m.AboutView }))
-);
-const NotFoundView = lazy(() =>
-  import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView }))
-);
+const loadBackupView = () =>
+  import('./components/BackupSimulatorView').then((m) => ({ default: m.BackupSimulatorView }));
+const loadOnboardingView = () =>
+  import('./components/GettingStartedOnboarding').then((m) => ({ default: m.GettingStartedOnboarding }));
+const loadTermsModal = () =>
+  import('./components/TermsPoliciesModal').then((m) => ({ default: m.TermsPoliciesModal }));
+const loadAboutView = () =>
+  import('./components/AboutView').then((m) => ({ default: m.AboutView }));
+const loadNotFoundView = () =>
+  import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView }));
+
+const BackupSimulatorView = lazy(loadBackupView);
+const GettingStartedOnboarding = lazy(loadOnboardingView);
+const TermsPoliciesModal = lazy(loadTermsModal);
+const AboutView = lazy(loadAboutView);
+const NotFoundView = lazy(loadNotFoundView);
 
 type PolicyTab = 'terms' | 'privacy' | 'security';
 type EngineType = 'sftp' | 'nextcloud';
@@ -229,11 +230,24 @@ export default function App() {
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(initialRoute.isPickerOpen);
   const [termsInitialTab, setTermsInitialTab] = useState<PolicyTab>(initialRoute.policyTab);
   const [githubStars, setGithubStars] = useState<number | null>(null);
+  const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
+  const [swipeBackX, setSwipeBackX] = useState(0);
+  const swipeBackRef = useRef<{ startX: number; startY: number; currentX: number; active: boolean; cancelled: boolean } | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.add('theme-light');
     document.documentElement.classList.remove('theme-midnight');
     localStorage.setItem('vaulthost-theme', 'light');
+  }, []);
+
+  // Collapsing sticky header title on mobile/tablet scroll
+  useEffect(() => {
+    const onScroll = () => {
+      setIsHeaderCollapsed(window.scrollY > 56);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
@@ -287,6 +301,37 @@ export default function App() {
     };
   }, []);
 
+  // Prefetch secondary views during idle time so tab swaps are instant with no Suspense flash
+  useEffect(() => {
+    const prefetchViews = () => {
+      void loadBackupView();
+      void loadOnboardingView();
+      void loadAboutView();
+      void loadTermsModal();
+    };
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+
+    if (typeof idleWindow.requestIdleCallback === 'function') {
+      idleId = idleWindow.requestIdleCallback(prefetchViews, { timeout: 1500 });
+    } else {
+      timerId = window.setTimeout(prefetchViews, 900);
+    }
+
+    return () => {
+      if (idleId !== null && typeof idleWindow.cancelIdleCallback === 'function') {
+        idleWindow.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, []);
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.title = activeTab === 'notfound'
@@ -333,28 +378,41 @@ export default function App() {
   };
 
   const handleSelectTab = (tab: ActiveTab) => {
-    setActiveTab(tab);
     setIsTermsOpen(false);
     setIsPickerOpen(false);
     if (tab === 'backup') {
-      setBackupScenario('troubleshooting');
       pushUrl(getPathForView('backup', onboardingEngine, onboardingStep, 'troubleshooting'));
+      startTransition(() => {
+        setBackupScenario('troubleshooting');
+        setActiveTab('backup');
+      });
     } else if (tab === 'onboarding') {
       pushUrl(getPathForView('onboarding', onboardingEngine, onboardingStep, backupScenario));
+      startTransition(() => {
+        setActiveTab('onboarding');
+      });
     } else if (tab === 'about') {
       pushUrl('/about.html');
+      startTransition(() => {
+        setActiveTab('about');
+      });
     } else {
       pushUrl('/');
+      startTransition(() => {
+        setActiveTab(tab);
+      });
     }
   };
 
   const handleSelectOnboarding = (engine: EngineType) => {
-    setOnboardingEngine(engine);
-    setOnboardingStep(1);
-    setActiveTab('onboarding');
     setIsTermsOpen(false);
     setIsPickerOpen(false);
     pushUrl(getPathForView('onboarding', engine, 1, backupScenario));
+    startTransition(() => {
+      setOnboardingEngine(engine);
+      setOnboardingStep(1);
+      setActiveTab('onboarding');
+    });
   };
 
   const handleOnboardingStepChange = (step: number) => {
@@ -403,6 +461,84 @@ export default function App() {
     pushUrl(getPathForView(activeTab, onboardingEngine, onboardingStep, backupScenario));
   };
 
+  const collapsedTitle =
+    activeTab === 'onboarding'
+      ? onboardingEngine === 'nextcloud'
+        ? 'Nextcloud AIO'
+        : 'Direct SFTP'
+      : activeTab === 'backup'
+        ? '3-2-1 Recovery'
+        : activeTab === 'about'
+          ? 'About VaultGuide'
+          : activeTab === 'notfound'
+            ? 'Page Not Found'
+            : 'Overview';
+
+  const canSwipeBack =
+    activeTab !== 'overview' && !showIntro && !isPickerOpen && !isTermsOpen;
+
+  const isSwipeBlockedTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return true;
+    if (target.closest('button, a, input, textarea, select, pre, code, video, [data-no-swipe-back]')) {
+      return true;
+    }
+    let el: HTMLElement | null = target;
+    while (el && el !== document.body) {
+      if (el.scrollWidth > el.clientWidth + 4) {
+        const overflowX = window.getComputedStyle(el).overflowX;
+        if (overflowX === 'auto' || overflowX === 'scroll') return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (!canSwipeBack || window.innerWidth >= 1024 || e.touches.length !== 1) return;
+    if (isSwipeBlockedTarget(e.target)) return;
+    const t = e.touches[0];
+    swipeBackRef.current = { startX: t.clientX, startY: t.clientY, currentX: 0, active: false, cancelled: false };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const state = swipeBackRef.current;
+    if (!state || state.cancelled || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - state.startX;
+    const dy = t.clientY - state.startY;
+
+    if (!state.active) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) > dx * 0.8) {
+        state.cancelled = true;
+        return;
+      }
+      if (dx < -10) {
+        state.cancelled = true;
+        return;
+      }
+      if (dx > 16 && dx > Math.abs(dy) * 1.5) {
+        state.active = true;
+      }
+    }
+
+    if (state.active) {
+      const clamped = Math.min(108, Math.max(0, dx));
+      state.currentX = clamped;
+      setSwipeBackX(clamped);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    const state = swipeBackRef.current;
+    swipeBackRef.current = null;
+    if (state?.active && state.currentX >= 72) {
+      setSwipeBackX(0);
+      handleSelectTab('overview');
+      return;
+    }
+    setSwipeBackX(0);
+  };
+
   return (
     <div className="min-h-screen bg-[#fcf8f3] text-[#2d1c10] theme-light flex flex-col font-sans selection:bg-amber-900/20 selection:text-amber-900 transition-colors duration-200">
       {/* Cinematic Intro Splash Screen */}
@@ -410,11 +546,21 @@ export default function App() {
         <IntroScreen onComplete={() => setShowIntro(false)} />
       )}
 
-      {/* Sleek Minimal Header */}
-      <header className="relative z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 bg-[#fcf8f3] border-b border-[#dfcebd] transition-colors">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-3 text-left">
-            <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center bg-amber-100/60 shadow-sm">
+      {/* Sleek Minimal Header (Sticky Collapsing Title on Mobile/Tablet) */}
+      <header
+        className={`max-lg:sticky max-lg:top-0 lg:relative z-30 flex items-center justify-between px-4 sm:px-6 lg:px-8 border-b border-[#dfcebd] transition-all duration-200 ${
+          isHeaderCollapsed
+            ? 'max-lg:py-2 py-3 max-lg:bg-[#fcf8f3]/88 max-lg:backdrop-blur-md bg-[#fcf8f3] max-lg:shadow-[0_4px_16px_rgba(45,28,16,0.06)]'
+            : 'py-3 bg-[#fcf8f3]'
+        }`}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3 text-left min-w-0">
+            <div
+              className={`rounded-xl overflow-hidden flex items-center justify-center bg-amber-100/60 shadow-sm shrink-0 transition-all duration-200 ${
+                isHeaderCollapsed ? 'max-lg:w-8 max-lg:h-8 w-10 h-10' : 'w-10 h-10'
+              }`}
+            >
               <img 
                 src="/logo.svg" 
                 alt="VaultGuide Logo" 
@@ -423,12 +569,34 @@ export default function App() {
                 className="w-full h-full object-contain p-0.5"
               />
             </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-[#2d1c10] block leading-tight">
+            <div className="min-w-0">
+              <span
+                className={`font-bold tracking-tight text-[#2d1c10] block leading-tight transition-all duration-200 ${
+                  isHeaderCollapsed ? 'max-lg:text-sm text-base' : 'text-base'
+                }`}
+              >
                 VaultGuide
               </span>
-              <span className="text-[10px] font-mono text-amber-900 block leading-none mt-0.5">
-                Private Cloud & SFTP
+              <span className="relative block h-3 overflow-hidden mt-0.5">
+                <span
+                  className={`text-[10px] font-mono text-amber-900 block leading-none whitespace-nowrap transition-all duration-200 ${
+                    isHeaderCollapsed
+                      ? 'max-lg:-translate-y-full max-lg:opacity-0'
+                      : 'translate-y-0 opacity-100'
+                  }`}
+                >
+                  Private Cloud & SFTP
+                </span>
+                <span
+                  aria-hidden={!isHeaderCollapsed}
+                  className={`lg:hidden absolute inset-0 text-[10px] font-mono font-semibold text-amber-900 block leading-none truncate transition-all duration-200 ${
+                    isHeaderCollapsed
+                      ? 'translate-y-0 opacity-100'
+                      : 'translate-y-full opacity-0'
+                  }`}
+                >
+                  {collapsedTitle}
+                </span>
               </span>
             </div>
           </div>
@@ -451,8 +619,32 @@ export default function App() {
         </a>
       </header>
 
+      {/* Swipe-Back Anywhere Edge Indicator (Mobile/Tablet Sub-Pages) */}
+      {canSwipeBack && swipeBackX > 0 && (
+        <div
+          aria-hidden="true"
+          style={{
+            transform: `translate(${Math.min(28, swipeBackX * 0.35 - 16)}px, -50%) scale(${Math.min(1, 0.72 + swipeBackX / 240)})`,
+            opacity: Math.min(1, swipeBackX / 52)
+          }}
+          className={`lg:hidden fixed left-2 top-1/2 z-[65] w-10 h-10 rounded-full flex items-center justify-center border shadow-[0_10px_24px_rgba(45,28,16,0.18)] pointer-events-none transition-colors ${
+            swipeBackX >= 72
+              ? 'bg-amber-600 border-amber-700 text-[#ffffff]'
+              : 'bg-[#fffaf4]/90 backdrop-blur-md border-[#ffffff] text-[#2d1c10]'
+          }`}
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </div>
+      )}
+
       {/* Main Viewport Content Container */}
-      <main className="flex-1 w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-4 pb-10 max-lg:pb-24">
+      <main
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        className="flex-1 w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-4 pb-10 max-lg:pb-24"
+      >
         {activeTab === 'overview' && (
           <ArchitectureView 
             onSelectTab={handleSelectTab} 
