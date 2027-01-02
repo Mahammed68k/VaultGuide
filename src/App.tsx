@@ -5,6 +5,7 @@ import type { BackupScenarioTab } from './components/BackupSimulatorView';
 import { Footer } from './components/Footer';
 import IntroScreen from './components/IntroScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { SetupPickerSheet } from './components/SetupPickerSheet';
 import { Star } from 'lucide-react';
 
 const BackupSimulatorView = lazy(() =>
@@ -456,6 +457,7 @@ export default function App() {
           <ArchitectureView 
             onSelectTab={handleSelectTab} 
             onSelectOnboarding={handleSelectOnboarding}
+            onOpenPicker={handleOpenPicker}
             onOpenTerms={handleOpenTerms}
           />
         )}
@@ -519,6 +521,17 @@ export default function App() {
             handleOpenTerms('terms');
           }
         }}
+      />
+
+      {/* Shared Setup (+) Picker Popup (Mobile/Tablet Sheet & Desktop Modal) */}
+      <SetupPickerSheet
+        isOpen={isPickerOpen}
+        isIntroActive={showIntro}
+        isTermsOpen={isTermsOpen}
+        activeTab={activeTab}
+        onboardingEngine={onboardingEngine}
+        onClose={handleClosePicker}
+        onSelectOnboarding={handleSelectOnboarding}
       />
 
       {/* Modals & Overlays */}

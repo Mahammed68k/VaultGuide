@@ -4,7 +4,7 @@ import { TopologyInspector } from './TopologyInspector';
 import { AboutLinksCard, LinksPolicyTab } from './AboutLinksCard';
 import { 
   FolderSync,
-  Sparkles,
+  Plus,
   ArrowRight,
   Shield
 } from 'lucide-react';
@@ -12,19 +12,21 @@ import {
 interface ArchitectureViewProps {
   onSelectTab: (tab: ActiveTab) => void;
   onSelectOnboarding?: (engine: 'sftp' | 'nextcloud') => void;
+  onOpenPicker?: () => void;
   onOpenTerms?: (tab: LinksPolicyTab) => void;
 }
 
 export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
   onSelectTab,
   onSelectOnboarding,
+  onOpenPicker,
   onOpenTerms,
 }) => {
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="flex flex-col gap-8 sm:gap-10">
       {/* Hero Showcase with Engineering Asset */}
       <div className="flex flex-col lg:flex-row lg:items-stretch justify-between gap-8 max-lg:gap-6 lg:gap-6 xl:gap-8 w-full pt-0 max-lg:pt-2">
-        <div className="flex-1 min-w-0 flex flex-col justify-between h-full space-y-4 max-lg:space-y-5">
+        <div className="flex-1 min-w-0 flex flex-col justify-between gap-4 max-lg:gap-5 lg:gap-3">
           <div className="w-full text-center lg:text-left">
             <h1 className="text-[28px] min-[520px]:max-lg:text-4xl lg:text-[21.5px] xl:text-[34px] 2xl:text-[40px] font-bold tracking-tight text-white leading-[1.15] lg:leading-tight lg:whitespace-nowrap">
               Self-Hosted Private Cloud & Direct Storage Stack
@@ -37,24 +39,21 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
           </div>
 
           {/* Desktop CTA Buttons (960px+ & Mobile Desktop Site) */}
-          <div className="hidden lg:flex flex-col items-stretch w-full lg:max-w-sm xl:max-w-md gap-2.5 pt-2 pb-0 mb-0">
+          <div className="hidden lg:flex flex-col items-stretch w-full lg:max-w-sm xl:max-w-md gap-2.5 pb-0 mb-0">
             <button
-              onClick={() => onSelectOnboarding ? onSelectOnboarding('sftp') : onSelectTab('onboarding')}
+              type="button"
+              onClick={() =>
+                onOpenPicker
+                  ? onOpenPicker()
+                  : onSelectOnboarding
+                    ? onSelectOnboarding('sftp')
+                    : onSelectTab('onboarding')
+              }
               className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-md transition-all cursor-pointer shadow-xs group"
             >
               <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Direct SFTP Getting Started (5 Min)</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-            <button
-              onClick={() => onSelectOnboarding ? onSelectOnboarding('nextcloud') : onSelectTab('onboarding')}
-              className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-md transition-all cursor-pointer shadow-xs group"
-            >
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Nextcloud AIO Getting Started</span>
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>Setup — Choose Your Private Cloud</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </button>
@@ -71,14 +70,14 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
           </div>
         </div>
 
-        {/* Hero Visual Showcase Graphic with zero-broken-image fallback */}
-        <div className="w-full lg:w-[350px] xl:w-[460px] 2xl:w-[500px] shrink-0 relative group min-w-0 flex flex-col justify-start items-center lg:items-end self-stretch">
-          <div className="relative rounded-2xl max-lg:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/9] lg:aspect-auto lg:h-full w-full transition-all duration-300">
+        {/* Hero Visual Showcase Graphic with exact natural aspect ratio & zero-broken-image fallback */}
+        <div className="w-full lg:w-[376px] xl:w-[416px] shrink-0 relative group min-w-0 flex items-center justify-center lg:justify-end">
+          <div className="relative rounded-2xl max-lg:rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[800/446] w-full transition-all duration-300">
             <picture className="block w-full h-full">
               <source
                 type="image/webp"
                 srcSet="/server_mesh_node_540.webp 540w, /server_mesh_node_800.webp 800w, /server_mesh_node_1200.webp 1200w"
-                sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 350px, 500px"
+                sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 376px, 416px"
               />
               <img
                 src="/server_mesh_node_1791216991425.jpg"
@@ -88,7 +87,7 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
-                className="w-full h-full max-w-full object-cover group-hover:scale-105 transition-transform duration-500 block"
+                className="w-full h-full max-w-full object-cover object-center group-hover:scale-105 transition-transform duration-500 block"
               />
             </picture>
             {/* Subtle Gradient Scrim */}

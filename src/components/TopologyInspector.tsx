@@ -227,150 +227,145 @@ export const TopologyInspector: React.FC<TopologyInspectorProps> = ({ header }) 
 
   return (
     <div
-      className="bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] shadow-xs overflow-hidden"
+      className="bg-[#fcf8f3] rounded-2xl border border-[#dfcebd] shadow-xs overflow-hidden p-3.5 min-[520px]:p-5 md:p-5 xl:p-6 space-y-4 sm:space-y-5"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Header + Liquid-Glass Sliding Capsule Pipeline Nav Bar */}
-      <div className="p-3.5 min-[520px]:p-5 md:p-5 xl:p-6 space-y-4">
-        {header}
+      {header}
 
-        {/* Softly Matched Sliding Cream Pipeline Nav Bar (Single-Row Across Mobile, Tablet & Desktop) */}
-        <div className="relative rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
-          {/* Interactive Buttons & Sliding Active Capsule (Click, Drag & Swipe) */}
+      {/* Softly Matched Sliding Cream Pipeline Nav Bar (Single-Row Across Mobile, Tablet & Desktop) */}
+      <div className="relative rounded-full p-0 bg-[#efe4d6]/65 border border-[#dfd0bc]/90 shadow-[inset_0_1px_2px_rgba(45,28,16,0.05)] transition-colors duration-300">
+        {/* Interactive Buttons & Sliding Active Capsule (Click, Drag & Swipe) */}
+        <div
+          ref={trackRef}
+          onPointerDown={handleTrackPointerDown}
+          onPointerMove={handleTrackPointerMove}
+          onPointerUp={handleTrackPointerEnd}
+          onPointerCancel={handleTrackPointerEnd}
+          className={`relative grid grid-cols-[repeat(6,minmax(0,1fr))] items-stretch rounded-full overflow-hidden touch-pan-y select-none ${
+            isDragging ? 'cursor-grabbing' : ''
+          }`}
+        >
+          {/* Softly Matched Sliding Cream Active Capsule */}
           <div
-            ref={trackRef}
-            onPointerDown={handleTrackPointerDown}
-            onPointerMove={handleTrackPointerMove}
-            onPointerUp={handleTrackPointerEnd}
-            onPointerCancel={handleTrackPointerEnd}
-            className={`relative grid grid-cols-[repeat(6,minmax(0,1fr))] items-stretch rounded-full overflow-hidden touch-pan-y select-none ${
-              isDragging ? 'cursor-grabbing' : ''
-            }`}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 left-0 w-1/6 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ACTIVE_CAPSULE_POSITIONS[selectedIndex]}`}
           >
-            {/* Softly Matched Sliding Cream Active Capsule */}
             <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0 left-0 w-1/6 p-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ACTIVE_CAPSULE_POSITIONS[selectedIndex]}`}
-            >
-              <div
-                className={`relative w-full h-full rounded-full transition-transform duration-200 ${
-                  isDragging || isMorphing || pressedIndex === selectedIndex ? 'scale-[0.985]' : 'scale-100'
-                } bg-[#fcf8f3]/95 border border-[#d8c4ad]/90 shadow-[0_1px_4px_rgba(45,28,16,0.08)]`}
-              />
-            </div>
-
-            {nodes.map((node, idx) => {
-              const isSelected = selectedNode === node.id;
-              const isPressed = pressedIndex === idx;
-              const NodeIcon = node.icon;
-
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => {
-                    if (didDragRef.current) return;
-                    setPressedIndex(null);
-                    setSelectedNode(node.id);
-                  }}
-                  aria-label={node.label}
-                  aria-current={isSelected ? 'step' : undefined}
-                  className={`relative z-10 w-full h-full min-w-0 group flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-1.5 xl:gap-2 py-2 px-1 lg:px-2.5 xl:px-3.5 rounded-full bg-transparent border border-transparent shadow-none text-center lg:text-left focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
-                    isDragging ? 'cursor-grabbing' : 'cursor-pointer'
-                  } ${isPressed && !isDragging ? 'scale-[0.97]' : 'scale-100'}`}
-                >
-                  {/* Subtle Press Tint for Inactive Tabs */}
-                  {!isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 bg-[#fcf8f3]/45 ${
-                        isPressed ? 'opacity-100' : 'opacity-0'
-                      }`}
-                    />
-                  )}
-
-                  <span
-                    className={`relative z-10 flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                      isSelected
-                        ? 'text-[#92400e]'
-                        : 'text-[#7d5f47] group-hover:text-[#2d1c10]'
-                    }`}
-                  >
-                    <NodeIcon className="w-[18px] h-[18px] lg:w-4 lg:h-4" />
-                  </span>
-
-                  {/* Compact 1-word label on mobile & tablet (<960px) */}
-                  <span
-                    className={`relative z-10 lg:hidden text-[10px] min-[390px]:text-[11px] leading-tight mt-0.5 max-w-full truncate transition-colors ${
-                      isSelected
-                        ? 'font-semibold text-[#2d1c10]'
-                        : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
-                    }`}
-                  >
-                    {node.mobileLabel}
-                  </span>
-
-                  {/* Full title + monospace sublabel on desktop (960px+) */}
-                  <div className="relative z-10 hidden lg:block min-w-0 flex-1">
-                    <div className={`flex items-center gap-1 lg:text-[11px] xl:text-xs leading-tight transition-colors ${isSelected ? 'font-semibold text-[#2d1c10]' : 'font-medium text-[#6b4c35] group-hover:text-[#2d1c10]'}`}>
-                      <span className={`font-mono text-[9px] ${isSelected ? 'text-[#92400e]' : 'text-[#5c402a]'}`}>
-                        {idx + 1}.
-                      </span>
-                      <span className="truncate">{node.label}</span>
-                    </div>
-                    <div className={`lg:text-[9px] xl:text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-[#92400e] font-medium' : 'text-[#5c402a]'}`}>
-                      {node.sub}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+              className={`relative w-full h-full rounded-full transition-transform duration-200 ${
+                isDragging || isMorphing || pressedIndex === selectedIndex ? 'scale-[0.985]' : 'scale-100'
+              } bg-[#fcf8f3]/95 border border-[#d8c4ad]/90 shadow-[0_1px_4px_rgba(45,28,16,0.08)]`}
+            />
           </div>
+
+          {nodes.map((node, idx) => {
+            const isSelected = selectedNode === node.id;
+            const isPressed = pressedIndex === idx;
+            const NodeIcon = node.icon;
+
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => {
+                  if (didDragRef.current) return;
+                  setPressedIndex(null);
+                  setSelectedNode(node.id);
+                }}
+                aria-label={node.label}
+                aria-current={isSelected ? 'step' : undefined}
+                className={`relative z-10 w-full h-full min-w-0 group flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-1.5 xl:gap-2 py-2 px-1 lg:px-2.5 xl:px-3.5 rounded-full bg-transparent border border-transparent shadow-none text-center lg:text-left focus:outline-none select-none [-webkit-tap-highlight-color:transparent] transition-all duration-200 ${
+                  isDragging ? 'cursor-grabbing' : 'cursor-pointer'
+                } ${isPressed && !isDragging ? 'scale-[0.97]' : 'scale-100'}`}
+              >
+                {/* Subtle Press Tint for Inactive Tabs */}
+                {!isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 bg-[#fcf8f3]/45 ${
+                      isPressed ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                )}
+
+                <span
+                  className={`relative z-10 flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                    isSelected
+                      ? 'text-[#92400e]'
+                      : 'text-[#7d5f47] group-hover:text-[#2d1c10]'
+                  }`}
+                >
+                  <NodeIcon className="w-[18px] h-[18px] lg:w-4 lg:h-4" />
+                </span>
+
+                {/* Compact 1-word label on mobile & tablet (<960px) */}
+                <span
+                  className={`relative z-10 lg:hidden text-[10px] min-[390px]:text-[11px] leading-tight mt-0.5 max-w-full truncate transition-colors ${
+                    isSelected
+                      ? 'font-semibold text-[#2d1c10]'
+                      : 'font-medium text-[#7d5f47] group-hover:text-[#2d1c10]'
+                  }`}
+                >
+                  {node.mobileLabel}
+                </span>
+
+                {/* Full title + monospace sublabel on desktop (960px+) */}
+                <div className="relative z-10 hidden lg:block min-w-0 flex-1">
+                  <div className={`flex items-center gap-1 lg:text-[11px] xl:text-xs leading-tight transition-colors ${isSelected ? 'font-semibold text-[#2d1c10]' : 'font-medium text-[#6b4c35] group-hover:text-[#2d1c10]'}`}>
+                    <span className={`font-mono text-[9px] ${isSelected ? 'text-[#92400e]' : 'text-[#5c402a]'}`}>
+                      {idx + 1}.
+                    </span>
+                    <span className="truncate">{node.label}</span>
+                  </div>
+                  <div className={`lg:text-[9px] xl:text-[10px] leading-tight font-mono mt-0.5 truncate transition-colors ${isSelected ? 'text-[#92400e] font-medium' : 'text-[#5c402a]'}`}>
+                    {node.sub}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Selected Node Details Panel (Flush Bottom Half of Single Box) */}
-      <div className="relative z-10 p-4 min-[520px]:p-5 xl:p-6 bg-white transition-colors">
-        <div
-          key={activeNode.id}
-          style={{ animation: 'fade-node-in 0.25s ease-out' }}
-          className="space-y-5"
-        >
-          <div className="flex flex-wrap lg:flex-nowrap lg:flex-row items-center lg:items-start justify-between gap-x-2.5 gap-y-2 sm:gap-x-3.5 lg:gap-4 w-full">
-            <div className="max-lg:contents lg:flex lg:items-center lg:gap-3.5 lg:flex-1 lg:min-w-0">
-              <div className="p-2 min-[520px]:p-2.5 bg-amber-100/80 rounded-xl text-amber-800 shrink-0 max-lg:order-1">
-                <ActiveIcon className="w-5 h-5" />
-              </div>
-              <div className="max-lg:contents lg:flex-1 lg:min-w-0">
-                <h3 className="max-lg:order-2 max-lg:flex-1 max-lg:min-w-0 text-sm sm:text-[15px] font-bold text-[#2d1c10] leading-snug">{activeNode.details.title}</h3>
-                <p className="max-lg:order-4 max-lg:basis-full text-xs text-[#6b4c35] lg:mt-1 w-full leading-relaxed text-justify">{activeNode.details.description}</p>
-              </div>
+      {/* Selected Node Details Panel (Unified inside single card) */}
+      <div
+        key={activeNode.id}
+        style={{ animation: 'fade-node-in 0.25s ease-out' }}
+        className="space-y-4 sm:space-y-5 pt-1"
+      >
+        <div className="flex flex-wrap lg:flex-nowrap lg:flex-row items-center lg:items-start justify-between gap-x-2.5 gap-y-2 sm:gap-x-3.5 lg:gap-4 w-full">
+          <div className="max-lg:contents lg:flex lg:items-center lg:gap-3.5 lg:flex-1 lg:min-w-0">
+            <div className="p-2 min-[520px]:p-2.5 bg-amber-100/80 rounded-xl text-amber-800 shrink-0 max-lg:order-1">
+              <ActiveIcon className="w-5 h-5" />
             </div>
-
-            <span className="max-lg:order-3 inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 font-mono text-[10.5px] sm:text-[11px] font-medium shrink-0 self-center lg:self-start">
-              {activeNode.id}
-            </span>
+            <div className="max-lg:contents lg:flex-1 lg:min-w-0">
+              <h3 className="max-lg:order-2 max-lg:flex-1 max-lg:min-w-0 text-sm sm:text-[15px] font-bold text-[#2d1c10] leading-snug">{activeNode.details.title}</h3>
+              <p className="max-lg:order-4 max-lg:basis-full text-xs text-[#6b4c35] lg:mt-1 w-full leading-relaxed text-justify">{activeNode.details.description}</p>
+            </div>
           </div>
 
-          {/* Technical Specs Cards */}
-          <div className="grid grid-cols-1 min-[480px]:max-lg:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 text-xs">
-            {Object.entries(activeNode.details)
-              .filter(([k]) => k !== 'title' && k !== 'description')
-              .map(([key, val], idx) => (
-                <div
-                  key={idx}
-                  className="px-4 py-3.5 rounded-xl bg-[#f8f3ec] space-y-1.5"
-                >
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#6b4c35] font-semibold block">
-                    {key.replace(/([A-Z])/g, ' $1')}
-                  </span>
-                  <span className="font-bold text-[#2d1c10] block text-[12.5px] sm:text-[13px] leading-snug">
-                    {val}
-                  </span>
-                </div>
-              ))}
-          </div>
+          <span className="max-lg:order-3 inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 font-mono text-[10.5px] sm:text-[11px] font-medium shrink-0 self-center lg:self-start">
+            {activeNode.id}
+          </span>
+        </div>
+
+        {/* Technical Specs Cards */}
+        <div className="grid grid-cols-1 min-[480px]:max-lg:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 text-xs">
+          {Object.entries(activeNode.details)
+            .filter(([k]) => k !== 'title' && k !== 'description')
+            .map(([key, val], idx) => (
+              <div
+                key={idx}
+                className="px-4 py-3.5 rounded-xl bg-[#efe4d6]/55 border border-[#dfd0bc]/75 space-y-1.5"
+              >
+                <span className="text-[10px] uppercase font-mono tracking-wider text-[#6b4c35] font-semibold block">
+                  {key.replace(/([A-Z])/g, ' $1')}
+                </span>
+                <span className="font-bold text-[#2d1c10] block text-[12.5px] sm:text-[13px] leading-snug">
+                  {val}
+                </span>
+              </div>
+            ))}
         </div>
       </div>
     </div>
